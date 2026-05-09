@@ -1,0 +1,12 @@
+[project]
+name = "repl-nix-workspace"
+version = "0.1.0"
+description = "Add your description here"
+requires-python = ">=3.11"
+dependencies = [
+    "flask==3.0.3",
+    "numpy==1.26.4",
+    "pandas==2.2.2",
+    "requests==2.32.3",
+    "scipy==1.13.1",
+]

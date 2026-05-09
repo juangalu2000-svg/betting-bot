@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Betting Bot · Bradley-Terry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Space+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0a0a0f;--surface:#12121a;--surface2:#1a1a26;--border:#2a2a40;
+    --accent:#00e5ff;--accent2:#7c3aed;--green:#22c55e;--red:#ef4444;
+    --yellow:#eab308;--text:#e2e8f0;--muted:#64748b;
+    --mono:'IBM Plex Mono',monospace;--sans:'Space Grotesk',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh}
+  .layout{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+  .sidebar{background:var(--surface);border-right:1px solid var(--border);padding:24px 16px;
+    display:flex;flex-direction:column;gap:8px;position:sticky;top:0;height:100vh;overflow-y:auto}
+  .logo{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:3px;
+    text-transform:uppercase;padding:0 8px 20px;border-bottom:1px solid var(--border);margin-bottom:12px}
+  .logo span{display:block;font-size:20px;font-weight:700;margin-bottom:4px;letter-spacing:0;color:var(--text)}
+  .nav-section{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:2px;padding:16px 8px 6px}
+  .nav-btn{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;border:none;
+    background:transparent;color:var(--text);cursor:pointer;font-family:var(--sans);font-size:14px;
+    width:100%;text-align:left;transition:all .15s}
+  .nav-btn:hover{background:var(--surface2)}
+  .nav-btn.active{background:rgba(0,229,255,.08);color:var(--accent)}
+  .status-chip{margin:auto 8px 0;padding:10px 12px;border-radius:8px;
+    background:var(--surface2);border:1px solid var(--border);font-family:var(--mono);font-size:11px}
+  .status-chip .lbl{color:var(--muted);margin-bottom:4px}
+  .status-chip .val{color:var(--accent);font-weight:600}
+  .main{padding:32px;overflow-y:auto}
+  .page{display:none}.page.active{display:block}
+  .page-header{margin-bottom:28px}
+  .page-header h1{font-size:26px;font-weight:700}
+  .page-header p{color:var(--muted);margin-top:4px;font-size:14px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;margin-bottom:20px}
+  .card-title{font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:2px;
+    text-transform:uppercase;margin-bottom:16px}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field label{font-size:11px;color:var(--muted);font-family:var(--mono);letter-spacing:1px}
+  .field select,.field input{background:var(--surface2);border:1px solid var(--border);
+    color:var(--text);padding:10px 12px;border-radius:8px;font-family:var(--sans);
+    font-size:14px;outline:none;transition:border-color .15s;width:100%}
+  .field select:focus,.field input:focus{border-color:var(--accent)}
+  .btn{padding:11px 20px;border-radius:8px;border:none;font-family:var(--sans);font-size:14px;
+    font-weight:600;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:8px}
+  .btn-primary{background:var(--accent);color:#000}
+  .btn-primary:hover{opacity:.85}
+  .btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+  .btn-secondary:hover{border-color:var(--accent)}
+  .btn-sm{padding:7px 14px;font-size:12px}
+  .spinner{width:18px;height:18px;border:2px solid var(--border);border-top-color:var(--accent);
+    border-radius:50%;animation:spin .7s linear infinite;display:inline-block;vertical-align:middle}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;
+    padding:10px 12px;text-align:left;border-bottom:1px solid var(--border)}
+  td{padding:12px;border-bottom:1px solid rgba(42,42,64,.5)}
+  tr:hover td{background:rgba(255,255,255,.02)}
+  .badge{padding:3px 8px;border-radius:4px;font-family:var(--mono);font-size:11px;font-weight:600}
+  .bg{background:rgba(34,197,94,.15);color:var(--green)}
+  .br{background:rgba(239,68,68,.15);color:var(--red)}
+  .bb{background:rgba(0,229,255,.12);color:var(--accent)}
+  .result-panel{background:var(--surface2);border:1px solid var(--border);border-radius:10px;
+    padding:20px;margin-top:20px}
+  .match-title{font-size:18px;font-weight:700;margin-bottom:16px;text-align:center}
+  .probs-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:0}
+  .prob-box{background:var(--surface);border:1px solid var(--border);border-radius:8px;
+    padding:14px;text-align:center}
+  .prob-box .lbl{font-size:11px;color:var(--muted);font-family:var(--mono);margin-bottom:6px}
+  .prob-box .pct{font-size:28px;font-weight:700}
+  .prob-box .fq{font-size:12px;color:var(--muted);margin-top:2px}
+  .ph .pct{color:var(--accent)}.pd .pct{color:var(--yellow)}.pa .pct{color:#a78bfa}
+  .pick-row{display:flex;align-items:center;justify-content:space-between;
+    padding:14px;background:rgba(0,229,255,.05);border:1px solid rgba(0,229,255,.2);
+    border-radius:8px;margin-top:12px}
+  .pick-label{font-size:22px;font-weight:700;color:var(--accent)}
+  .pick-ev{font-family:var(--mono);color:var(--green);font-size:13px}
+  .rb-wrap{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .rb-name{width:120px;font-size:13px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rb-track{flex:1;height:8px;background:var(--surface2);border-radius:4px;overflow:hidden}
+  .rb-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--accent2),var(--accent))}
+  .rb-val{width:60px;font-family:var(--mono);font-size:12px;color:var(--accent);text-align:right}
+  #toast{position:fixed;bottom:24px;right:24px;background:var(--surface);border:1px solid var(--border);
+    border-radius:10px;padding:14px 18px;font-size:14px;display:none;z-index:999;
+    box-shadow:0 8px 32px rgba(0,0,0,.4)}
+  #toast.show{display:block;animation:fi .2s ease}
+  @keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+  @media(max-width:768px){.layout{grid-template-columns:1fr}.sidebar{display:none}
+    .form-grid,.form-grid-3{grid-template-columns:1fr}.main{padding:16px}}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="logo"><span>⚽ BettingBot</span>Bradley-Terry Model</div>
+    <div class="nav-section">MÓDULOS</div>
+    <button class="nav-btn active" onclick="nav('train',this)">🧠 &nbsp;Entrenar Modelo</button>
+    <button class="nav-btn" onclick="nav('predict',this)">🎯 &nbsp;Predecir Partido</button>
+    <button class="nav-btn" onclick="nav('rankings',this);loadRankings()">📊 &nbsp;Rankings</button>
+    <button class="nav-btn" onclick="nav('scan',this)">🔍 &nbsp;Escanear Valor</button>
+    <div class="status-chip">
+      <div class="lbl">ESTADO MODELO</div>
+      <div class="val" id="chip-s">Sin entrenar</div>
+      <div style="color:var(--muted);font-size:10px;margin-top:4px" id="chip-i"></div>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- TRAIN -->
+    <div class="page active" id="page-train">
+      <div class="page-header">
+        <h1>Entrenar Modelo</h1>
+        <p>Carga datos históricos y ajusta el modelo Bradley-Terry por MLE (equivalente al Solver de Excel)</p>
+      </div>
+      <div class="card">
+        <div class="card-title">CONFIGURACIÓN</div>
+        <div class="form-grid" style="margin-bottom:16px">
+          <div class="field"><label>LIGA</label>
+            <select id="t-league">
+              <option value="demo_la_liga">⚡ La Liga — demo (sin API key)</option>
+              <option value="demo_premier_league">⚡ Premier League — demo</option>
+              <option value="la_liga">La Liga — API real</option>
+              <option value="premier_league">Premier League — API real</option>
+              <option value="serie_a">Serie A — API real</option>
+              <option value="bundesliga">Bundesliga — API real</option>
+              <option value="ligue_1">Ligue 1 — API real</option>
+              <option value="eredivisie">Eredivisie — API real</option>
+            </select>
+          </div>
+          <div class="field"><label>TEMPORADA</label>
+            <select id="t-season">
+              <option value="2023">2023/24</option>
+              <option value="2022">2022/23</option>
+              <option value="2021">2021/22</option>
+            </select>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:20px">
+          <label>API KEY — football-data.org (solo para datos reales)</label>
+          <input type="text" id="t-key" placeholder="Déjalo vacío para el modo demo · Regístrate gratis en football-data.org">
+        </div>
+        <button class="btn btn-primary" onclick="trainModel()">🧠 Entrenar</button>
+        <span id="t-spin" style="display:none;margin-left:12px"><span class="spinner"></span></span>
+      </div>
+      <div class="card" id="t-result" style="display:none">
+        <div class="card-title">RESULTADO</div>
+        <div id="t-result-body"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">CÓMO FUNCIONA</div>
+        <p style="font-size:14px;color:var(--muted);line-height:1.8">
+          El modelo <strong style="color:var(--text)">Bradley-Terry</strong> (cap. 6 del libro de Mack) estima la fuerza latente
+          de cada equipo maximizando la verosimilitud de los resultados históricos mediante
+          <strong style="color:var(--text)">MLE</strong>.
+          <br><br>
+          Fórmula central: <code style="background:var(--surface2);padding:3px 7px;border-radius:4px;font-family:var(--mono);font-size:12px">P(1) = 1 / (1 + exp(−(HFA + R_home − R_away)))</code>
+          <br><br>
+          El margen de victoria esperado se obtiene por <strong style="color:var(--text)">regresión lineal</strong> sobre los outputs logísticos
+          y se convierte a probabilidades usando una distribución normal — tal como describe el libro en la sección GSSD.
+          El <strong style="color:var(--text)">EV</strong> final se calcula como <code style="background:var(--surface2);padding:2px 6px;border-radius:4px;font-family:var(--mono);font-size:12px">EV = (P_modelo × cuota) − 1</code>.
+        </p>
+      </div>
+    </div>
+
+    <!-- PREDICT -->
+    <div class="page" id="page-predict">
+      <div class="page-header">
+        <h1>Predecir Partido</h1>
+        <p>Genera probabilidades propias y detecta valor vs el mercado</p>
+      </div>
+      <div class="card">
+        <div class="card-title">SELECCIÓN DE PARTIDO</div>
+        <div class="form-grid" style="margin-bottom:16px">
+          <div class="field"><label>LOCAL</label><select id="p-home"><option>Entrena primero</option></select></div>
+          <div class="field"><label>VISITANTE</label><select id="p-away"><option>Entrena primero</option></select></div>
+        </div>
+        <div class="card-title">CUOTAS DEL MERCADO</div>
+        <div class="form-grid-3" style="margin-bottom:16px">
+          <div class="field"><label>1 LOCAL</label><input type="number" id="o-h" step="0.01" min="1.01" placeholder="2.10"></div>
+          <div class="field"><label>X EMPATE</label><input type="number" id="o-d" step="0.01" min="1.01" placeholder="3.40"></div>
+          <div class="field"><label>2 VISITANTE</label><input type="number" id="o-a" step="0.01" min="1.01" placeholder="3.60"></div>
+        </div>
+        <div class="field" style="max-width:180px;margin-bottom:20px">
+          <label>VALOR MÍNIMO %</label>
+          <input type="number" id="min-v" value="10" min="1" max="50">
+        </div>
+        <button class="btn btn-primary" onclick="doPred()">🎯 Calcular</button>
+        <span id="p-spin" style="display:none;margin-left:12px"><span class="spinner"></span></span>
+      </div>
+      <div id="pred-result"></div>
+    </div>
+
+    <!-- RANKINGS -->
+    <div class="page" id="page-rankings">
+      <div class="page-header">
+        <h1>Rankings de Equipos</h1>
+        <p>Ratings estimados por el modelo · positivo = por encima de la media</p>
+      </div>
+      <div class="card"><div id="rank-body"><p style="color:var(--muted)">Entrena el modelo primero.</p></div></div>
+    </div>
+
+    <!-- SCAN -->
+    <div class="page" id="page-scan">
+      <div class="page-header">
+        <h1>Escanear Valor</h1>
+        <p>Analiza varios partidos a la vez y exporta picks con EV positivo a CSV</p>
+      </div>
+      <div class="card">
+        <div class="card-title">PARTIDOS</div>
+        <div id="scan-rows"></div>
+        <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+          <button class="btn btn-secondary btn-sm" onclick="addRow()">+ Añadir partido</button>
+          <button class="btn btn-primary" onclick="runScan()">🔍 Escanear</button>
+          <button class="btn btn-secondary btn-sm" onclick="exportCSV()">⬇ Exportar CSV</button>
+        </div>
+      </div>
+      <div id="scan-out"></div>
+    </div>
+
+  </main>
+</div>
+<div id="toast"></div>
+
+<script>
+let teams=[], scanPicks=[];
+
+function nav(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function toast(msg,type='info'){
+  const el=document.getElementById('toast');
+  const c={info:'var(--accent)',ok:'var(--green)',err:'var(--red)'};
+  el.style.borderColor=c[type]||'var(--border)';
+  el.innerHTML=msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),3500);
+}
+
+function setTeams(list){
+  teams=list;
+  ['p-home','p-away'].forEach(id=>{
+    const s=document.getElementById(id);
+    s.innerHTML=list.map(t=>`<option>${t}</option>`).join('');
+  });
+  if(list.length>1) document.getElementById('p-away').selectedIndex=1;
+}
+
+async function trainModel(){
+  const league=document.getElementById('t-league').value;
+  const season=document.getElementById('t-season').value;
+  const key=document.getElementById('t-key').value.trim();
+  document.getElementById('t-spin').style.display='inline-block';
+  try{
+    const r=await fetch('/api/train',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({league,season,api_key:key})});
+    const d=await r.json();
+    if(d.error) throw new Error(d.error);
+    setTeams(d.teams);
+    document.getElementById('chip-s').textContent=d.league;
+    document.getElementById('chip-i').textContent=d.games+' partidos · HFA '+d.hfa;
+    document.getElementById('t-result').style.display='block';
+    document.getElementById('t-result-body').innerHTML=`
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+        ${sbox('Equipos',d.teams.length,'🏟')}
+        ${sbox('Partidos',d.games,'⚽')}
+        ${sbox('HFA estimado',d.hfa,'🏠')}
+      </div>`;
+    toast('✅ Modelo entrenado','ok');
+  }catch(e){toast('❌ '+e.message,'err');}
+  finally{document.getElementById('t-spin').style.display='none';}
+}
+
+function sbox(label,val,icon){
+  return `<div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:16px;text-align:center">
+    <div style="font-size:22px;margin-bottom:6px">${icon}</div>
+    <div style="font-size:22px;font-weight:700;color:var(--accent)">${val}</div>
+    <div style="font-size:11px;color:var(--muted);font-family:var(--mono)">${label}</div>
+  </div>`;
+}
+
+async function doPred(){
+  const home=document.getElementById('p-home').value;
+  const away=document.getElementById('p-away').value;
+  if(home===away){toast('Los equipos deben ser distintos','err');return;}
+  const oh=parseFloat(document.getElementById('o-h').value)||null;
+  const od=parseFloat(document.getElementById('o-d').value)||null;
+  const oa=parseFloat(document.getElementById('o-a').value)||null;
+  const mv=parseFloat(document.getElementById('min-v').value)||10;
+  document.getElementById('p-spin').style.display='inline-block';
+  try{
+    const r=await fetch('/api/predict',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({home,away,odds_home:oh,odds_draw:od,odds_away:oa,min_value:mv})});
+    const d=await r.json();
+    if(d.error) throw new Error(d.error);
+    renderPred(d);
+  }catch(e){toast('❌ '+e.message,'err');}
+  finally{document.getElementById('p-spin').style.display='none';}
+}
+
+function fairOdds(p){return p>0?(100/p/100).toFixed(2):'—';}
+
+function renderPred(d){
+  const p=d.prediction;
+  const ph=(p.prob_home*100).toFixed(1), pd2=(p.prob_draw*100).toFixed(1), pa=(p.prob_away*100).toFixed(1);
+  let picksHtml='';
+  if(d.picks&&d.picks.length>0){
+    picksHtml=`<div style="margin-top:16px">
+      <div style="font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:2px;margin-bottom:8px">⚡ VALOR DETECTADO</div>
+      ${d.picks.map(pk=>`<div class="pick-row">
+        <div><span class="pick-label">${pk.pick}</span><span style="font-size:12px;color:var(--muted);margin-left:10px">${pk.partido}</span></div>
+        <div style="text-align:right">
+          <div style="font-size:16px;font-weight:700">@${pk.cuota}</div>
+          <div class="pick-ev">EV +${pk.ev}% · Valor +${pk.valor_pct}%</div>
+          <div style="font-size:11px;color:var(--muted)">${pk.prob_modelo}% propio vs ${pk.prob_mercado}% mercado</div>
+        </div>
+      </div>`).join('')}
+    </div>`;
+  } else if(d.picks){
+    picksHtml=`<div style="margin-top:12px;padding:12px;border-radius:8px;border:1px solid var(--border);color:var(--muted);font-size:13px">
+      Sin valor detectado con umbral ≥${d.min_value}%.</div>`;
+  }
+  document.getElementById('pred-result').innerHTML=`
+    <div class="result-panel">
+      <div class="match-title">${p.home_team} <span style="color:var(--muted);font-weight:300">vs</span> ${p.away_team}</div>
+      <div class="probs-grid">
+        <div class="prob-box ph"><div class="lbl">LOCAL (1)</div><div class="pct">${ph}%</div><div class="fq">Fair odds: ${fairOdds(p.prob_home)}</div></div>
+        <div class="prob-box pd"><div class="lbl">EMPATE (X)</div><div class="pct">${pd2}%</div><div class="fq">Fair odds: ${fairOdds(p.prob_draw)}</div></div>
+        <div class="prob-box pa"><div class="lbl">VISITANTE (2)</div><div class="pct">${pa}%</div><div class="fq">Fair odds: ${fairOdds(p.prob_away)}</div></div>
+      </div>
+      <div style="font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;gap:20px;flex-wrap:wrap;padding:12px 0;margin-top:12px;border-top:1px solid var(--border)">
+        <span>HFA <strong style="color:var(--text)">${p.hfa}</strong></span>
+        <span>R_home <strong style="color:var(--accent)">${p.rating_home}</strong></span>
+        <span>R_away <strong style="color:var(--accent2)">${p.rating_away}</strong></span>
+        <span>MOV esperado <strong style="color:var(--text)">${p.expected_mov>0?'+':''}${p.expected_mov}</strong></span>
+      </div>
+      ${picksHtml}
+    </div>`;
+}
+
+async function loadRankings(){
+  try{
+    const r=await fetch('/api/rankings');
+    const data=await r.json();
+    if(data.error){document.getElementById('rank-body').innerHTML=`<p style="color:var(--muted)">${data.error}</p>`;return;}
+    const vals=data.map(r=>r.rating);
+    const mx=Math.max(...vals), mn=Math.min(...vals), range=mx-mn||1;
+    document.getElementById('rank-body').innerHTML=data.map(r=>{
+      const pct=((r.rating-mn)/range*80+5).toFixed(1);
+      return `<div class="rb-wrap">
+        <div class="rb-name" style="color:var(--muted)">#${r.rank}</div>
+        <div class="rb-name" style="text-align:left;color:var(--text);font-weight:600">${r.equipo}</div>
+        <div class="rb-track"><div class="rb-fill" style="width:${pct}%"></div></div>
+        <div class="rb-val">${r.rating>0?'+':''}${r.rating}</div>
+      </div>`;
+    }).join('');
+  }catch(e){console.error(e);}
+}
+
+function addRow(){
+  const c=document.getElementById('scan-rows');
+  const opts=teams.length?teams.map(t=>`<option>${t}</option>`).join(''):'<option>Entrena primero</option>';
+  const d=document.createElement('div');
+  d.style.cssText='display:grid;grid-template-columns:1fr 1fr 80px 80px 80px 36px;gap:8px;margin-bottom:8px;align-items:end';
+  d.innerHTML=`
+    <div class="field"><label>LOCAL</label><select class="s-h">${opts}</select></div>
+    <div class="field"><label>VISITANTE</label><select class="s-a">${opts.replace('><','selected><').replace('selected><','><').replace('><','selected><')}</select></div>
+    <div class="field"><label>1</label><input type="number" class="s-o1" step="0.01" min="1.01" placeholder="2.10"></div>
+    <div class="field"><label>X</label><input type="number" class="s-ox" step="0.01" min="1.01" placeholder="3.40"></div>
+    <div class="field"><label>2</label><input type="number" class="s-o2" step="0.01" min="1.01" placeholder="3.60"></div>
+    <button class="btn btn-secondary btn-sm" style="align-self:end;padding:10px 8px" onclick="this.parentElement.remove()">✕</button>`;
+  c.appendChild(d);
+}
+
+async function runScan(){
+  const rows=document.getElementById('scan-rows').children;
+  const games=[];
+  for(const row of rows){
+    games.push({
+      home:row.querySelector('.s-h').value,
+      away:row.querySelector('.s-a').value,
+      odds_home:parseFloat(row.querySelector('.s-o1').value)||null,
+      odds_draw:parseFloat(row.querySelector('.s-ox').value)||null,
+      odds_away:parseFloat(row.querySelector('.s-o2').value)||null,
+    });
+  }
+  if(!games.length){toast('Añade al menos un partido','err');return;}
+  const r=await fetch('/api/scan',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({games,min_value:10})});
+  const d=await r.json();
+  if(d.error){toast(d.error,'err');return;}
+  scanPicks=d.picks;
+  const out=document.getElementById('scan-out');
+  if(!d.picks.length){out.innerHTML=`<div class="card"><p style="color:var(--muted)">Sin valor detectado en los partidos introducidos.</p></div>`;return;}
+  out.innerHTML=`<div class="card">
+    <div class="card-title">PICKS CON VALOR (${d.picks.length})</div>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>Partido</th><th>Pick</th><th>Cuota</th><th>P. Modelo</th><th>P. Mercado</th><th>Valor %</th><th>EV</th></tr></thead>
+      <tbody>${d.picks.map(pk=>`<tr>
+        <td>${pk.partido}</td>
+        <td><span class="badge bb">${pk.pick}</span></td>
+        <td style="font-family:var(--mono)">${pk.cuota}</td>
+        <td style="color:var(--accent)">${pk.prob_modelo}%</td>
+        <td style="color:var(--muted)">${pk.prob_mercado}%</td>
+        <td><span class="badge bg">+${pk.valor_pct}%</span></td>
+        <td style="color:var(--green);font-family:var(--mono)">+${pk.ev}%</td>
+      </tr>`).join('')}</tbody>
+    </table></div>
+  </div>`;
+}
+
+function exportCSV(){
+  if(!scanPicks.length){toast('Escanea primero','err');return;}
+  const hoy=new Date().toISOString().slice(0,10);
+  let csv='fecha,partido,pick,cuota,prob_modelo,prob_mercado,valor_pct,ev\n';
+  scanPicks.forEach(pk=>{
+    csv+=`${hoy},"${pk.partido}",${pk.pick},${pk.cuota},${pk.prob_modelo}%,${pk.prob_mercado}%,${pk.valor_pct}%,${pk.ev}%\n`;
+  });
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download=`picks_${hoy}.csv`; a.click();
+}
+</script>
+</body>
+</html>
