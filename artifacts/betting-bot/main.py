@@ -12,13 +12,18 @@ _trained_league = None
 def index():
     return render_template('index.html')
 
-@app.route('/api/train', methods=['POST'])
+@app.route('/bot/config')
+def config():
+    has_key = bool(os.environ.get('FOOTBALL_DATA_API_KEY', '').strip())
+    return jsonify({'has_api_key': has_key})
+
+@app.route('/bot/train', methods=['POST'])
 def train():
     global _model, _trained_league
     body = request.json
     league = body.get('league', 'demo_la_liga')
     season = int(body.get('season', 2023))
-    api_key = body.get('api_key', '').strip()
+    api_key = body.get('api_key', '').strip() or os.environ.get('FOOTBALL_DATA_API_KEY', '').strip()
     try:
         if league.startswith('demo_'):
             df = get_sample_data(league.replace('demo_', ''))
@@ -39,7 +44,7 @@ def train():
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
-@app.route('/api/predict', methods=['POST'])
+@app.route('/bot/predict', methods=['POST'])
 def predict_route():
     if not _model.is_fitted:
         return jsonify({'error': 'Entrena el modelo primero.'}), 400
@@ -55,13 +60,13 @@ def predict_route():
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
-@app.route('/api/rankings')
+@app.route('/bot/rankings')
 def rankings():
     if not _model.is_fitted:
         return jsonify({'error': 'Modelo no entrenado.'}), 400
     return jsonify(_model.get_rankings().to_dict(orient='records'))
 
-@app.route('/api/scan', methods=['POST'])
+@app.route('/bot/scan', methods=['POST'])
 def scan():
     if not _model.is_fitted:
         return jsonify({'error': 'Entrena el modelo primero.'}), 400

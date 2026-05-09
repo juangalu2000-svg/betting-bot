@@ -142,9 +142,12 @@
             </select>
           </div>
         </div>
-        <div class="field" style="margin-bottom:20px">
+        <div class="field" style="margin-bottom:20px" id="key-field">
           <label>API KEY — football-data.org (solo para datos reales)</label>
           <input type="text" id="t-key" placeholder="Déjalo vacío para el modo demo · Regístrate gratis en football-data.org">
+        </div>
+        <div id="key-configured" style="display:none;margin-bottom:20px;padding:10px 14px;border-radius:8px;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);font-family:var(--mono);font-size:12px;color:var(--green)">
+          ✓ API KEY configurada — los datos reales están disponibles
         </div>
         <button class="btn btn-primary" onclick="trainModel()">🧠 Entrenar</button>
         <span id="t-spin" style="display:none;margin-left:12px"><span class="spinner"></span></span>
@@ -229,7 +232,20 @@
 <div id="toast"></div>
 
 <script>
-let teams=[], scanPicks=[];
+let teams=[], scanPicks=[], hasApiKey=false;
+
+async function checkConfig(){
+  try{
+    const r=await fetch('/bot/config');
+    const d=await r.json();
+    hasApiKey=d.has_api_key;
+    if(hasApiKey){
+      document.getElementById('key-field').style.display='none';
+      document.getElementById('key-configured').style.display='block';
+    }
+  }catch(e){}
+}
+checkConfig();
 
 function nav(id,btn){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
@@ -261,7 +277,7 @@ async function trainModel(){
   const key=document.getElementById('t-key').value.trim();
   document.getElementById('t-spin').style.display='inline-block';
   try{
-    const r=await fetch('/api/train',{method:'POST',headers:{'Content-Type':'application/json'},
+    const r=await fetch('/bot/train',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({league,season,api_key:key})});
     const d=await r.json();
     if(d.error) throw new Error(d.error);
@@ -298,7 +314,7 @@ async function doPred(){
   const mv=parseFloat(document.getElementById('min-v').value)||10;
   document.getElementById('p-spin').style.display='inline-block';
   try{
-    const r=await fetch('/api/predict',{method:'POST',headers:{'Content-Type':'application/json'},
+    const r=await fetch('/bot/predict',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({home,away,odds_home:oh,odds_draw:od,odds_away:oa,min_value:mv})});
     const d=await r.json();
     if(d.error) throw new Error(d.error);
@@ -349,7 +365,7 @@ function renderPred(d){
 
 async function loadRankings(){
   try{
-    const r=await fetch('/api/rankings');
+    const r=await fetch('/bot/rankings');
     const data=await r.json();
     if(data.error){document.getElementById('rank-body').innerHTML=`<p style="color:var(--muted)">${data.error}</p>`;return;}
     const vals=data.map(r=>r.rating);
@@ -394,7 +410,7 @@ async function runScan(){
     });
   }
   if(!games.length){toast('Añade al menos un partido','err');return;}
-  const r=await fetch('/api/scan',{method:'POST',headers:{'Content-Type':'application/json'},
+  const r=await fetch('/bot/scan',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({games,min_value:10})});
   const d=await r.json();
   if(d.error){toast(d.error,'err');return;}
