@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Betting Bot · Ensemble BT+ZSD</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Space+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0f;--sur:#12121a;--sur2:#1a1a26;--bor:#2a2a40;
+  --acc:#00e5ff;--acc2:#7c3aed;--grn:#22c55e;--red:#ef4444;
+  --yel:#eab308;--ora:#f97316;--txt:#e2e8f0;--mut:#64748b;
+  --mono:'IBM Plex Mono',monospace;--sans:'Space Grotesk',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:var(--sans);min-height:100vh}
+.layout{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+.sb{background:var(--sur);border-right:1px solid var(--bor);padding:22px 14px;
+  display:flex;flex-direction:column;gap:5px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.logo{font-family:var(--mono);font-size:10px;color:var(--acc);letter-spacing:3px;
+  text-transform:uppercase;padding:0 8px 16px;border-bottom:1px solid var(--bor);margin-bottom:8px}
+.logo b{display:block;font-size:18px;font-weight:700;margin-bottom:3px;letter-spacing:0;color:var(--txt)}
+.ns{font-family:var(--mono);font-size:10px;color:var(--mut);letter-spacing:2px;padding:12px 8px 4px}
+.nb{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:8px;border:none;
+  background:transparent;color:var(--txt);cursor:pointer;font-family:var(--sans);font-size:13px;
+  width:100%;text-align:left;transition:all .15s}
+.nb:hover{background:var(--sur2)}.nb.on{background:rgba(0,229,255,.08);color:var(--acc)}
+.chip{margin:auto 6px 0;padding:10px 11px;border-radius:8px;
+  background:var(--sur2);border:1px solid var(--bor);font-family:var(--mono);font-size:11px}
+.chip .cl{color:var(--mut);margin-bottom:3px}.chip .cv{color:var(--acc);font-weight:600}
+.mn{padding:26px;overflow-y:auto}
+.pg{display:none}.pg.on{display:block}
+.ph{margin-bottom:22px}.ph h1{font-size:22px;font-weight:700}
+.ph p{color:var(--mut);margin-top:4px;font-size:13px}
+.card{background:var(--sur);border:1px solid var(--bor);border-radius:12px;padding:20px;margin-bottom:16px}
+.ct{font-family:var(--mono);font-size:10px;color:var(--acc);letter-spacing:2px;
+  text-transform:uppercase;margin-bottom:12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px}
+.f{display:flex;flex-direction:column;gap:5px}
+.f label{font-size:11px;color:var(--mut);font-family:var(--mono);letter-spacing:1px}
+.f select,.f input{background:var(--sur2);border:1px solid var(--bor);color:var(--txt);
+  padding:8px 11px;border-radius:8px;font-family:var(--sans);font-size:13px;outline:none;
+  transition:border-color .15s;width:100%}
+.f select:focus,.f input:focus{border-color:var(--acc)}
+.btn{padding:9px 17px;border-radius:8px;border:none;font-family:var(--sans);font-size:13px;
+  font-weight:600;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:7px}
+.bp{background:var(--acc);color:#000}.bp:hover{opacity:.85}
+.bs{background:var(--sur2);color:var(--txt);border:1px solid var(--bor)}.bs:hover{border-color:var(--acc)}
+.bsm{padding:6px 12px;font-size:12px}
+.sp{width:17px;height:17px;border:2px solid var(--bor);border-top-color:var(--acc);
+  border-radius:50%;animation:sp .7s linear infinite;display:inline-block;vertical-align:middle}
+@keyframes sp{to{transform:rotate(360deg)}}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-family:var(--mono);font-size:10px;color:var(--mut);letter-spacing:1px;text-transform:uppercase;
+  padding:8px 11px;text-align:left;border-bottom:1px solid var(--bor)}
+td{padding:10px 11px;border-bottom:1px solid rgba(42,42,64,.5)}
+tr:hover td{background:rgba(255,255,255,.02)}
+.bg{background:rgba(34,197,94,.15);color:var(--grn);padding:3px 7px;border-radius:4px;
+  font-family:var(--mono);font-size:10px;font-weight:600}
+.bb{background:rgba(0,229,255,.12);color:var(--acc);padding:3px 7px;border-radius:4px;
+  font-family:var(--mono);font-size:10px;font-weight:600}
+.bo{background:rgba(249,115,22,.15);color:var(--ora);padding:3px 7px;border-radius:4px;
+  font-family:var(--mono);font-size:10px;font-weight:600}
+.pg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.pg4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px}
+.pb{background:var(--sur);border:1px solid var(--bor);border-radius:8px;padding:12px;text-align:center}
+.pb .pl{font-size:10px;color:var(--mut);font-family:var(--mono);margin-bottom:4px}
+.pb .pp{font-size:22px;font-weight:700}
+.pb .pf{font-size:11px;color:var(--mut);margin-top:2px}
+.ph1 .pp{color:var(--acc)}.pd1 .pp{color:var(--yel)}.pa1 .pp{color:#a78bfa}
+.pbtts .pp{color:var(--grn)}.pou .pp{color:var(--ora)}
+.prow{display:flex;align-items:center;justify-content:space-between;padding:12px;
+  background:rgba(0,229,255,.05);border:1px solid rgba(0,229,255,.2);border-radius:8px;margin-top:9px}
+.plab{font-size:18px;font-weight:700;color:var(--acc)}
+.pev{font-family:var(--mono);color:var(--grn);font-size:12px}
+.cmp-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px}
+.cmp-box{background:var(--sur2);border:1px solid var(--bor);border-radius:8px;padding:12px;text-align:center}
+.cmp-box .cml{font-family:var(--mono);font-size:10px;color:var(--mut);margin-bottom:8px;letter-spacing:1px}
+.cmp-bar{display:flex;justify-content:space-around;gap:4px}
+.cmp-col{display:flex;flex-direction:column;align-items:center;gap:3px}
+.cmp-val{font-size:14px;font-weight:700}
+.cmp-lbl{font-size:10px;color:var(--mut);font-family:var(--mono)}
+.sl-wrap{display:flex;align-items:center;gap:10px;margin-top:6px}
+input[type=range]{-webkit-appearance:none;height:4px;border-radius:2px;
+  background:linear-gradient(90deg,var(--acc2),var(--acc));outline:none;cursor:pointer;flex:1}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;
+  border-radius:50%;background:var(--acc);cursor:pointer;border:2px solid var(--bg)}
+.scg{display:flex;gap:8px;flex-wrap:wrap;margin-top:5px}
+.sc{display:flex;align-items:center;gap:5px;padding:6px 11px;border-radius:6px;
+  background:var(--sur2);border:1px solid var(--bor);cursor:pointer;font-size:12px;
+  transition:all .15s;user-select:none}
+.sc.sel{background:rgba(0,229,255,.08);border-color:var(--acc);color:var(--acc)}
+.sc input{display:none}
+.sr{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.sv{background:var(--sur2);border-radius:6px;padding:9px 12px;text-align:center;flex:1;min-width:88px}
+.sv .vv{font-size:17px;font-weight:700;color:var(--acc)}
+.sv .vl{font-size:10px;color:var(--mut);font-family:var(--mono);margin-top:2px}
+#toast{position:fixed;bottom:18px;right:18px;background:var(--sur);border:1px solid var(--bor);
+  border-radius:10px;padding:12px 16px;font-size:13px;display:none;z-index:999;
+  box-shadow:0 8px 32px rgba(0,0,0,.4);max-width:280px}
+#toast.on{display:block;animation:fi .2s ease}
+@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1}}
+@media(max-width:768px){.layout{grid-template-columns:1fr}.sb{display:none}
+  .g2,.g3,.g4,.pg3,.pg4,.cmp-grid{grid-template-columns:1fr}.mn{padding:14px}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="layout">
+<aside class="sb">
+  <div class="logo"><b>⚽ BettingBot</b>BT + ZSD Ensemble</div>
+  <div class="ns">MÓDULOS</div>
+  <button class="nb on" onclick="nav('train',this)">🧠 &nbsp;Entrenar</button>
+  <button class="nb" onclick="nav('predict',this)">🎯 &nbsp;Predecir Partido</button>
+  <button class="nb" onclick="nav('rankings',this);loadRanks()">📊 &nbsp;Rankings</button>
+  <button class="nb" onclick="nav('scan',this)">🔍 &nbsp;Escanear Valor</button>
+  <button class="nb" onclick="nav('backtest',this)">📈 &nbsp;Backtesting</button>
+  <button class="nb" onclick="nav('boost',this)">⚡ &nbsp;Benter Boost</button>
+  <button class="nb" onclick="nav('jornada',this)">📡 &nbsp;Jornada en vivo</button>
+  <div class="chip">
+    <div class="cl">ENSEMBLE</div>
+    <div class="cv" id="cs">Sin entrenar</div>
+    <div style="color:var(--mut);font-size:10px;margin-top:3px" id="ci"></div>
+  </div>
+</aside>
+
+<main class="mn">
+
+<!-- TRAIN -->
+<div class="pg on" id="pg-train">
+  <div class="ph"><h1>Entrenar Ensemble</h1>
+    <p>Bradley-Terry + ZSD con decay temporal · 1X2 + BTTS + Over/Under + marcadores exactos</p></div>
+  <div class="card">
+    <div class="ct">LIGA Y DATOS</div>
+    <div class="g2" style="margin-bottom:12px">
+      <div class="f"><label>LIGA</label>
+        <select id="tl">
+          <option value="demo_la_liga">⚡ La Liga — demo (2021→2026)</option>
+          <option value="demo_premier_league">⚡ Premier League — demo</option>
+          <optgroup label="── football-data.co.uk (GRATIS · sin key · B365 incluidas)">
+          <option value="fdcuk_la_liga">La Liga</option>
+          <option value="fdcuk_la_liga2">Segunda División</option>
+          <option value="fdcuk_premier_league">Premier League</option>
+          <option value="fdcuk_championship">Championship</option>
+          <option value="fdcuk_serie_a">Serie A</option>
+          <option value="fdcuk_bundesliga">Bundesliga</option>
+          <option value="fdcuk_ligue_1">Ligue 1</option>
+          <option value="fdcuk_eredivisie">Eredivisie</option>
+          </optgroup>
+          <optgroup label="── football-data.org (API key · solo temp. actual gratis)">
+          <option value="la_liga">La Liga</option>
+          <option value="premier_league">Premier League</option>
+          <option value="serie_a">Serie A</option>
+          <option value="bundesliga">Bundesliga</option>
+          <option value="ligue_1">Ligue 1</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="f"><label>API KEY — football-data.org</label>
+        <input type="text" id="tk" placeholder="Vacío para modo demo">
+      </div>
+    </div>
+    <div class="f" style="margin-bottom:12px">
+      <label>TEMPORADAS</label>
+      <div class="scg" id="seasons">
+        <label class="sc" onclick="tgl(this)"><input type="checkbox" value="2019">2019/20</label>
+        <label class="sc" onclick="tgl(this)"><input type="checkbox" value="2020">2020/21</label>
+        <label class="sc" onclick="tgl(this)"><input type="checkbox" value="2021">2021/22</label>
+        <label class="sc" onclick="tgl(this)"><input type="checkbox" value="2022">2022/23</label>
+        <label class="sc" onclick="tgl(this)"><input type="checkbox" value="2023">2023/24</label>
+        <label class="sc sel" onclick="tgl(this)"><input type="checkbox" value="2024" checked>2024/25</label>
+        <label class="sc sel" onclick="tgl(this)"><input type="checkbox" value="2025" checked>2025/26 ⚡</label>
+        <label class="sc sel" onclick="tgl(this)"><input type="checkbox" value="2025" checked>2025/26 ⚡ actual</label>
+      </div>
+    </div>
+    <div class="g2" style="margin-bottom:16px">
+      <div class="f">
+        <label>DECAY λ = <span id="dl">2.0</span></label>
+        <div class="sl-wrap">
+          <span style="font-size:11px;color:var(--mut)">0</span>
+          <input type="range" min="0" max="4" step="0.5" value="2"
+            oninput="document.getElementById('dl').textContent=this.value;updDH(this.value)">
+          <span style="font-size:11px;color:var(--mut)">4</span>
+        </div>
+        <div id="dh" style="font-size:11px;color:var(--mut);margin-top:4px;font-family:var(--mono)">12m→14% · 24m→2%</div>
+      </div>
+      <div class="f">
+        <label>PESO BT/ZSD — BT=<span id="bwl">40</span>% ZSD=<span id="zwl">60</span>%</label>
+        <div class="sl-wrap">
+          <span style="font-size:11px;color:var(--acc)">BT</span>
+          <input type="range" id="bws" min="10" max="90" step="10" value="40"
+            oninput="document.getElementById('bwl').textContent=this.value;
+                     document.getElementById('zwl').textContent=100-this.value">
+          <span style="font-size:11px;color:var(--acc2)">ZSD</span>
+        </div>
+        <div style="font-size:11px;color:var(--mut);margin-top:4px;font-family:var(--mono)">ZSD domina BTTS y goles esperados</div>
+      </div>
+    </div>
+    <button class="btn bp" onclick="doTrain()">🧠 Entrenar Ensemble</button>
+    <span id="tspin" style="display:none;margin-left:10px"><span class="sp"></span></span>
+  </div>
+  <div class="card" id="tr" style="display:none">
+    <div class="ct">RESULTADO</div>
+    <div id="tr-body"></div>
+  </div>
+  <div class="card">
+    <div class="ct">POR QUÉ ZSD MEJORA EL EMPATE</div>
+    <p style="font-size:13px;color:var(--mut);line-height:1.8">
+      Bradley-Terry estima el empate interpolando desde una distribución normal — rápido pero impreciso.
+      <strong style="color:var(--txt)">ZSD</strong> modela directamente
+      <code style="background:var(--sur2);padding:2px 5px;border-radius:4px;font-family:var(--mono);font-size:11px">P(h,a) = Poisson(h,λ_home) × Poisson(a,λ_away)</code>
+      con un parámetro π que captura el exceso estadístico de 0-0 en fútbol.<br><br>
+      El resultado es la <strong style="color:var(--txt)">matriz completa de marcadores</strong>:
+      1X2, BTTS, Over/Under 2.5 y probabilidad de cada marcador exacto — todo del mismo modelo.
+    </p>
+  </div>
+</div>
+
+<!-- PREDICT -->
+<div class="pg" id="pg-predict">
+  <div class="ph"><h1>Predecir Partido</h1>
+    <p>1X2 · BTTS · Over/Under · Marcadores exactos · Comparación BT vs ZSD vs Ensemble</p></div>
+  <div class="card">
+    <div class="ct">PARTIDO</div>
+    <div class="g2" style="margin-bottom:12px">
+      <div class="f"><label>LOCAL</label><select id="ph"><option>Entrena primero</option></select></div>
+      <div class="f"><label>VISITANTE</label><select id="pa"><option>Entrena primero</option></select></div>
+    </div>
+    <div class="ct">CUOTAS 1X2</div>
+    <div class="g3" style="margin-bottom:12px">
+      <div class="f"><label>1 LOCAL</label><input type="number" id="o1" step="0.01" min="1.01" placeholder="2.10"></div>
+      <div class="f"><label>X EMPATE</label><input type="number" id="ox" step="0.01" min="1.01" placeholder="3.40"></div>
+      <div class="f"><label>2 VISITANTE</label><input type="number" id="o2" step="0.01" min="1.01" placeholder="3.60"></div>
+    </div>
+    <div class="ct">CUOTAS ADICIONALES (opcional)</div>
+    <div class="g4" style="margin-bottom:12px">
+      <div class="f"><label>BTTS SÍ</label><input type="number" id="oby" step="0.01" min="1.01" placeholder="1.80"></div>
+      <div class="f"><label>BTTS NO</label><input type="number" id="obn" step="0.01" min="1.01" placeholder="1.95"></div>
+      <div class="f"><label>MÁS 2.5</label><input type="number" id="oov" step="0.01" min="1.01" placeholder="1.90"></div>
+      <div class="f"><label>MENOS 2.5</label><input type="number" id="oun" step="0.01" min="1.01" placeholder="1.95"></div>
+    </div>
+    <div class="f" style="max-width:150px;margin-bottom:16px">
+      <label>VALOR MÍNIMO %</label>
+      <input type="number" id="mv" value="10" min="1" max="50">
+    </div>
+    <button class="btn bp" onclick="doPred()">🎯 Calcular</button>
+    <span id="pspin" style="display:none;margin-left:10px"><span class="sp"></span></span>
+  </div>
+  <div id="pred-out"></div>
+</div>
+
+<!-- RANKINGS -->
+<div class="pg" id="pg-rankings">
+  <div class="ph"><h1>Rankings</h1>
+    <p>Rating BT · Ataque ZSD · Defensa ZSD (menor = mejor defensa)</p></div>
+  <div class="card"><div id="rank-body"><p style="color:var(--mut)">Entrena el modelo primero.</p></div></div>
+</div>
+
+<!-- SCAN -->
+<div class="pg" id="pg-scan">
+  <div class="ph"><h1>Escanear Valor</h1>
+    <p>1X2 + BTTS + O/U · exporta CSV compatible Scout Tracker</p></div>
+  <div class="card">
+    <div class="ct">PARTIDOS + CUOTAS</div>
+    <div id="srows"></div>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+      <button class="btn bs bsm" onclick="addRow()">+ Añadir partido</button>
+      <button class="btn bp" onclick="runScan()">🔍 Escanear</button>
+      <button class="btn bs bsm" onclick="exportCSV()">⬇ CSV</button>
+    </div>
+  </div>
+  <div id="scan-out"></div>
+</div>
+
+<!-- BACKTEST -->
+<div class="pg" id="pg-backtest">
+  <div class="ph"><h1>Backtesting Walk-Forward</h1>
+    <p>Cap. 14 de Mack · Entrena en el pasado, predice el futuro · Sin data leakage</p></div>
+
+  <div class="card">
+    <div class="ct">CONFIGURACIÓN</div>
+    <div class="g2" style="margin-bottom:12px">
+      <div class="f"><label>LIGA</label>
+        <select id="bt-league">
+          <option value="demo_la_liga">⚡ La Liga — demo</option>
+          <option value="demo_premier_league">⚡ Premier League — demo</option>
+          <optgroup label="── football-data.co.uk (GRATIS · sin key)">
+          <option value="fdcuk_la_liga">La Liga</option>
+          <option value="fdcuk_premier_league">Premier League</option>
+          <option value="fdcuk_serie_a">Serie A</option>
+          <option value="fdcuk_bundesliga">Bundesliga</option>
+          <option value="fdcuk_ligue_1">Ligue 1</option>
+          </optgroup>
+          <optgroup label="── football-data.org (API key)">
+          <option value="la_liga">La Liga</option>
+          <option value="premier_league">Premier League</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="f"><label>API KEY</label>
+        <input type="text" id="bt-key" placeholder="Solo para datos reales">
+      </div>
+    </div>
+    <div class="f" style="margin-bottom:12px">
+      <label>TEMPORADAS</label>
+      <div class="scg" id="bt-seasons">
+        <label class="sc" onclick="tgl(this)"><input type="checkbox" value="2019">2019/20</label>
+        <label class="sc" onclick="tgl(this)"><input type="checkbox" value="2020">2020/21</label>
+        <label class="sc" onclick="tgl(this)"><input type="checkbox" value="2021">2021/22</label>
+        <label class="sc" onclick="tgl(this)"><input type="checkbox" value="2022">2022/23</label>
+        <label class="sc" onclick="tgl(this)"><input type="checkbox" value="2023">2023/24</label>
+        <label class="sc sel" onclick="tgl(this)"><input type="checkbox" value="2024" checked>2024/25</label>
+        <label class="sc sel" onclick="tgl(this)"><input type="checkbox" value="2025" checked>2025/26 ⚡</label>
+        <label class="sc sel" onclick="tgl(this)"><input type="checkbox" value="2025" checked>2025/26 ⚡ actual</label>
+      </div>
+    </div>
+    <div class="g4" style="margin-bottom:16px">
+      <div class="f"><label>PARTIDOS MÍNIMOS ENTRENAMIENTO</label>
+        <input type="number" id="bt-mintrain" value="40" min="20" max="200"></div>
+      <div class="f"><label>PASO (STEP)</label>
+        <input type="number" id="bt-step" value="3" min="1" max="20"></div>
+      <div class="f"><label>DECAY λ</label>
+        <input type="number" id="bt-decay" value="2" min="0" max="4" step="0.5"></div>
+      <div class="f"><label>VALOR MÍNIMO %</label>
+        <input type="number" id="bt-minval" value="10" min="1" max="30"></div>
+    </div>
+    <button class="btn bp" onclick="runBacktest()">📈 Ejecutar Backtest</button>
+    <span id="bt-spin" style="display:none;margin-left:10px"><span class="sp"></span></span>
+  </div>
+
+  <div id="bt-out" style="display:none">
+
+    <!-- KPIs -->
+    <div class="card" id="bt-kpis"></div>
+
+    <!-- Equity Curve -->
+    <div class="card">
+      <div class="ct">EQUITY CURVE — Bankroll acumulado apostando en picks con valor</div>
+      <canvas id="eq-chart" height="160"></canvas>
+    </div>
+
+    <!-- Calibración -->
+    <div class="card">
+      <div class="ct">CALIBRACIÓN — ¿Las predicciones del 60% ganan el 60%?</div>
+      <canvas id="cal-chart" height="160"></canvas>
+    </div>
+
+    <!-- Picks table -->
+    <div class="card" id="bt-picks-card" style="display:none">
+      <div class="ct">PICKS SIMULADOS (primeros 20)</div>
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th>Fecha</th><th>Partido</th><th>Pick</th><th>Cuota</th><th>P.Modelo</th><th>Valor</th><th>Resultado</th><th>P&L</th></tr></thead>
+        <tbody id="bt-picks-body"></tbody>
+      </table></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- BENTER BOOST -->
+<div class="pg" id="pg-boost">
+  <div class="ph"><h1>Benter Boost</h1>
+    <p>Cap. 13 de Mack · Ajusta las probabilidades del ensemble con contexto inmediato del partido</p></div>
+
+  <!-- PASO 1: Fitear betas -->
+  <div class="card">
+    <div class="ct">PASO 1 — CALIBRAR COEFICIENTES β (una vez por liga)</div>
+    <p style="font-size:13px;color:var(--mut);line-height:1.7;margin-bottom:14px">
+      Estima los coeficientes de la regresión logística ejecutando un mini-backtest interno.
+      Solo necesitas hacerlo una vez por liga/temporada.
+      Usa los mismos datos con los que entrenaste el ensemble.
+    </p>
+    <div class="g2" style="margin-bottom:12px">
+      <div class="f"><label>LIGA</label>
+        <select id="bb-league">
+          <option value="demo_la_liga">⚡ La Liga — demo</option>
+          <option value="demo_premier_league">⚡ Premier League — demo</option>
+          <optgroup label="── football-data.co.uk (GRATIS · sin key)">
+          <option value="fdcuk_la_liga">La Liga</option>
+          <option value="fdcuk_premier_league">Premier League</option>
+          <option value="fdcuk_serie_a">Serie A</option>
+          <option value="fdcuk_bundesliga">Bundesliga</option>
+          <option value="fdcuk_ligue_1">Ligue 1</option>
+          </optgroup>
+          <optgroup label="── football-data.org (API key)">
+          <option value="la_liga">La Liga</option>
+          <option value="premier_league">Premier League</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="f"><label>API KEY</label>
+        <input type="text" id="bb-key" placeholder="Solo para datos reales">
+      </div>
+    </div>
+    <div class="f" style="margin-bottom:14px">
+      <label>TEMPORADAS</label>
+      <div class="scg" id="bb-seasons">
+        <label class="sc" onclick="tgl(this)"><input type="checkbox" value="2019">2019/20</label>
+        <label class="sc" onclick="tgl(this)"><input type="checkbox" value="2020">2020/21</label>
+        <label class="sc" onclick="tgl(this)"><input type="checkbox" value="2021">2021/22</label>
+        <label class="sc" onclick="tgl(this)"><input type="checkbox" value="2022">2022/23</label>
+        <label class="sc" onclick="tgl(this)"><input type="checkbox" value="2023">2023/24</label>
+        <label class="sc sel" onclick="tgl(this)"><input type="checkbox" value="2024" checked>2024/25</label>
+        <label class="sc sel" onclick="tgl(this)"><input type="checkbox" value="2025" checked>2025/26 ⚡</label>
+        <label class="sc sel" onclick="tgl(this)"><input type="checkbox" value="2025" checked>2025/26 ⚡ actual</label>
+      </div>
+    </div>
+    <button class="btn bp" onclick="fitBoost()">⚡ Calibrar Boost</button>
+    <span id="bb-spin" style="display:none;margin-left:10px"><span class="sp"></span></span>
+    <div id="bb-betas" style="display:none;margin-top:14px"></div>
+  </div>
+
+  <!-- PASO 2: Predecir con boost -->
+  <div class="card">
+    <div class="ct">PASO 2 — PREDECIR PARTIDO CON CONTEXTO</div>
+    <div class="g2" style="margin-bottom:12px">
+      <div class="f"><label>LOCAL</label><select id="bb-home"><option>Entrena primero</option></select></div>
+      <div class="f"><label>VISITANTE</label><select id="bb-away"><option>Entrena primero</option></select></div>
+    </div>
+
+    <!-- Variables contextuales -->
+    <div class="ct" style="margin-top:4px">VARIABLES CONTEXTUALES (introduce lo que sepas)</div>
+
+    <!-- Días de descanso -->
+    <div class="f" style="margin-bottom:14px">
+      <label>DESCANSO — días extra del LOCAL vs visitante = <span id="bb-rest-val">0</span> días</label>
+      <div class="sl-wrap">
+        <span style="font-size:11px;color:var(--mut)">−7 (visitante más fresco)</span>
+        <input type="range" id="bb-rest" min="-7" max="7" step="1" value="0"
+          oninput="document.getElementById('bb-rest-val').textContent=this.value">
+        <span style="font-size:11px;color:var(--mut)">+7 (local más fresco)</span>
+      </div>
+    </div>
+
+    <!-- Lesiones -->
+    <div class="f" style="margin-bottom:14px">
+      <label>IMPACTO DE LESIONES = <span id="bb-les-val">0</span>
+        <span style="color:var(--mut);font-weight:400"> (−2=local muy afectado · +2=visitante muy afectado)</span>
+      </label>
+      <div class="sl-wrap">
+        <span style="font-size:11px;color:var(--red)">−2</span>
+        <input type="range" id="bb-les" min="-2" max="2" step="0.5" value="0"
+          oninput="document.getElementById('bb-les-val').textContent=this.value">
+        <span style="font-size:11px;color:var(--grn)">+2</span>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+        <button class="btn bs bsm" onclick="setLes(-2)">🤕 Local sin titular</button>
+        <button class="btn bs bsm" onclick="setLes(-1)">😟 Local rotación</button>
+        <button class="btn bs bsm" onclick="setLes(0)">✅ Sin lesiones</button>
+        <button class="btn bs bsm" onclick="setLes(1)">😟 Visitante rotación</button>
+        <button class="btn bs bsm" onclick="setLes(2)">🤕 Visitante sin titular</button>
+      </div>
+    </div>
+
+    <!-- Motivación -->
+    <div class="f" style="margin-bottom:14px">
+      <label>MOTIVACIÓN DEL LOCAL = <span id="bb-mot-val">0</span></label>
+      <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap">
+        <button class="btn bs bsm" onclick="setMot(-1)" id="mot--1">😴 Sin incentivo (−1)</button>
+        <button class="btn bs bsm" onclick="setMot(0)"  id="mot-0" style="border-color:var(--acc)">Normal (0)</button>
+        <button class="btn bs bsm" onclick="setMot(1)"  id="mot-1">🔥 Derby / Final / Título (+1)</button>
+      </div>
+    </div>
+
+    <!-- Cuotas -->
+    <div class="ct">CUOTAS DEL MERCADO</div>
+    <div class="g3" style="margin-bottom:14px">
+      <div class="f"><label>1 LOCAL</label><input type="number" id="bb-o1" step="0.01" min="1.01" placeholder="2.10"></div>
+      <div class="f"><label>X EMPATE</label><input type="number" id="bb-ox" step="0.01" min="1.01" placeholder="3.40"></div>
+      <div class="f"><label>2 VISITANTE</label><input type="number" id="bb-o2" step="0.01" min="1.01" placeholder="3.60"></div>
+    </div>
+    <div class="f" style="max-width:150px;margin-bottom:16px">
+      <label>VALOR MÍNIMO %</label>
+      <input type="number" id="bb-mv" value="10" min="1" max="50">
+    </div>
+
+    <button class="btn bp" onclick="boostPredict()">⚡ Calcular con Boost</button>
+    <span id="bbp-spin" style="display:none;margin-left:10px"><span class="sp"></span></span>
+  </div>
+
+  <div id="boost-out"></div>
+
+  <!-- Explicación -->
+  <div class="card">
+    <div class="ct">CÓMO FUNCIONA</div>
+    <p style="font-size:13px;color:var(--mut);line-height:1.8">
+      El Benter Boost (cap. 13 de Mack) añade una capa de
+      <strong style="color:var(--txt)">regresión logística</strong> encima del ensemble base.<br><br>
+      La fórmula es:<br>
+      <code style="background:var(--sur2);padding:4px 8px;border-radius:4px;font-family:var(--mono);font-size:11px;display:block;margin:8px 0">
+        logit(p_ajustada) = β₀·logit(p_base) + β₁·forma + β₂·H2H + β₃·descanso + β₄·lesiones + β₅·motivacion
+      </code>
+      Los <strong style="color:var(--txt)">coeficientes β</strong> se estiman automáticamente
+      por MLE sobre los resultados históricos del backtest. Si los datos son insuficientes,
+      el boost es neutral (betas=0) y no altera el resultado base.<br><br>
+      <strong style="color:var(--acc)">Forma y H2H se calculan automáticamente</strong> desde el historial.
+      Descanso, lesiones y motivación los introduces tú antes de cada partido —
+      son el conocimiento humano que el modelo estadístico no puede tener.
+    </p>
+  </div>
+</div>
+
+
+<!-- JORNADA EN VIVO -->
+<div class="pg" id="pg-jornada">
+  <div class="ph"><h1>Jornada en Vivo</h1>
+    <p>Partidos del día + cuotas B365 en tiempo real + predicciones del ensemble automáticas</p></div>
+
+  <div class="card">
+    <div class="ct">CONFIGURACIÓN</div>
+    <div class="g2" style="margin-bottom:12px">
+      <div class="f"><label>LIGA</label>
+        <select id="jl">
+          <option value="la_liga">La Liga</option>
+          <option value="premier_league">Premier League</option>
+          <option value="serie_a">Serie A</option>
+          <option value="bundesliga">Bundesliga</option>
+          <option value="ligue_1">Ligue 1</option>
+          <option value="eredivisie">Eredivisie</option>
+          <option value="champions_league">Champions League</option>
+        </select>
+      </div>
+      <div class="f"><label>THE ODDS API KEY (opcional)</label>
+        <input type="text" id="j-okey" placeholder="Gratis en the-odds-api.com · vacío = demo">
+      </div>
+    </div>
+    <div class="f" style="max-width:160px;margin-bottom:16px">
+      <label>VALOR MÍNIMO %</label>
+      <input type="number" id="j-minv" value="10" min="1" max="50">
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn bp" onclick="loadJornada()">📡 Cargar Jornada</button>
+      <button class="btn bs bsm" onclick="exportJornadaCSV()">⬇ CSV Scout Tracker</button>
+    </div>
+    <div id="j-usage" style="margin-top:10px;font-family:var(--mono);font-size:11px;color:var(--mut);display:none"></div>
+  </div>
+
+  <!-- Info sobre The Odds API -->
+  <div class="card" style="border-color:rgba(0,229,255,.2)">
+    <div class="ct">CÓMO FUNCIONA</div>
+    <p style="font-size:13px;color:var(--mut);line-height:1.8">
+      <strong style="color:var(--txt)">Sin API key</strong>: carga una jornada de demo con cuotas simuladas para probar el flujo.<br>
+      <strong style="color:var(--txt)">Con API key gratuita</strong>: descarga los partidos reales del día con cuotas de Bet365
+      directamente desde <code style="background:var(--sur2);padding:1px 5px;border-radius:3px;font-family:var(--mono);font-size:11px">the-odds-api.com</code>
+      (500 requests/mes gratis, sin tarjeta).<br><br>
+      El ensemble predice automáticamente cada partido y marca en
+      <span style="color:var(--acc)">cian</span> los que tienen valor ≥ umbral.
+      Exporta a CSV y pégalo en tu Scout Tracker.
+    </p>
+  </div>
+
+  <div id="jornada-out"></div>
+</div>
+</main>
+</div>
+<div id="toast"></div>
+
+<script>
+let teams=[], scanPicks=[], modelFitted=false;
+
+function nav(id,btn){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  document.getElementById('pg-'+id).classList.add('on');
+  btn.classList.add('on');
+}
+function toast(msg,t='i'){
+  const el=document.getElementById('toast');
+  const c={i:'var(--acc)',o:'var(--grn)',e:'var(--red)'};
+  el.style.borderColor=c[t];el.innerHTML=msg;el.classList.add('on');
+  setTimeout(()=>el.classList.remove('on'),3500);
+}
+function tgl(lbl){
+  lbl.classList.toggle('sel');
+  lbl.querySelector('input').checked=lbl.classList.contains('sel');
+}
+function getSeasons(){
+  return [...document.querySelectorAll('#seasons input:checked')].map(i=>parseInt(i.value));
+}
+const dhMap={0:'Sin decay — todos los partidos pesan igual',
+  0.5:'λ=0.5 · 12m→61%',1:'λ=1 · 12m→37%',1.5:'λ=1.5 · 12m→22%',
+  2:'λ=2 · 12m→14% · 24m→2% ← recomendado',2.5:'λ=2.5 · 12m→8%',
+  3:'λ=3 · 12m→5%',3.5:'λ=3.5 · 6m→17%',4:'λ=4 · 3m→37%'};
+function updDH(v){document.getElementById('dh').textContent=dhMap[v]||'λ='+v;}
+function setTeams(list){
+  teams=list;
+  ['ph','pa'].forEach(id=>{
+    const s=document.getElementById(id);
+    s.innerHTML=list.map(t=>`<option>${t}</option>`).join('');
+  });
+  if(list.length>1) document.getElementById('pa').selectedIndex=1;
+}
+function sb(l,v,i){return `<div class="sv"><div class="vv">${v}</div><div class="vl">${i} ${l}</div></div>`;}
+function fo(p){return p>0.001?(1/p).toFixed(2):'—';}
+
+async function doTrain(){
+  const league=document.getElementById('tl').value;
+  const apiKey=document.getElementById('tk').value.trim();
+  const seasons=getSeasons();
+  const decay=parseFloat(document.getElementById('dl').textContent);
+  const btW=parseFloat(document.getElementById('bws').value)/100;
+  if(!seasons.length){toast('Selecciona al menos 1 temporada','e');return;}
+  document.getElementById('tspin').style.display='inline-block';
+  try{
+    const r=await fetch('/api/train',{method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({league,seasons,api_key:apiKey,decay,bt_weight:btW})});
+    const d=await r.json();
+    if(d.error) throw new Error(d.error);
+    setTeams(d.teams);
+    modelFitted=true;
+    document.getElementById('cs').textContent=d.league;
+    document.getElementById('ci').textContent=
+      `${d.games}p · BT${Math.round(d.bt_weight*100)}%/ZSD${Math.round(d.zsd_weight*100)}% · λ=${d.decay}`;
+    document.getElementById('tr').style.display='block';
+    document.getElementById('tr-body').innerHTML=`
+      <div class="sr">
+        ${sb('Equipos',d.teams.length,'🏟')}
+        ${sb('Partidos',d.games,'⚽')}
+        ${sb('Efectivos',d.effective_games,'⚖️')}
+        ${sb('HFA (BT)',d.hfa_bt,'🏠')}
+        ${sb('π ZSD',d.pi_zsd,'🎲')}
+        ${sb('Peso reciente',d.recent_weight_pct+'%','📅')}
+      </div>
+      <div style="margin-top:10px;font-family:var(--mono);font-size:11px;color:var(--mut)">
+        Datos: <span style="color:var(--acc)">${d.date_range}</span>
+      </div>`;
+    toast('✅ Ensemble entrenado — BT + ZSD listo','o');
+  }catch(e){toast('❌ '+e.message,'e');}
+  finally{document.getElementById('tspin').style.display='none';}
+}
+
+async function doPred(){
+  const home=document.getElementById('ph').value;
+  const away=document.getElementById('pa').value;
+  if(home===away){toast('Los equipos deben ser distintos','e');return;}
+  const mv=parseFloat(document.getElementById('mv').value)||10;
+  const body={home,away,min_value:mv,
+    odds_home:parseFloat(document.getElementById('o1').value)||null,
+    odds_draw:parseFloat(document.getElementById('ox').value)||null,
+    odds_away:parseFloat(document.getElementById('o2').value)||null,
+    odds_btts_yes:parseFloat(document.getElementById('oby').value)||null,
+    odds_btts_no:parseFloat(document.getElementById('obn').value)||null,
+    odds_over25:parseFloat(document.getElementById('oov').value)||null,
+    odds_under25:parseFloat(document.getElementById('oun').value)||null,
+  };
+  document.getElementById('pspin').style.display='inline-block';
+  try{
+    const r=await fetch('/api/predict',{method:'POST',
+      headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const d=await r.json();
+    if(d.error) throw new Error(d.error);
+    renderPred(d);
+  }catch(e){toast('❌ '+e.message,'e');}
+  finally{document.getElementById('pspin').style.display='none';}
+}
+
+function renderPred(d){
+  const p=d.prediction;
+  const ph=(p.prob_home*100).toFixed(1), pd=(p.prob_draw*100).toFixed(1), pa=(p.prob_away*100).toFixed(1);
+  const pbt=(p.prob_btts*100).toFixed(1), pbn=(p.prob_btts_no*100).toFixed(1);
+  const pov=(p.prob_over25*100).toFixed(1), pun=(p.prob_under25*100).toFixed(1);
+  const bt=p.bt, zsd=p.zsd, w=p.weights;
+
+  // Marcadores exactos
+  const scores=p.top_scores||[];
+  const scoresHtml=`
+    <div style="margin-top:12px">
+      <div style="font-family:var(--mono);font-size:10px;color:var(--mut);letter-spacing:2px;margin-bottom:8px">MARCADORES EXACTOS (ZSD)</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        ${scores.map((s,i)=>`
+          <div style="background:var(--sur);border:1px solid ${i===0?'rgba(0,229,255,.5)':'var(--bor)'};
+            border-radius:7px;padding:8px 11px;text-align:center;min-width:62px">
+            <div style="font-weight:700;font-size:15px;color:${i===0?'var(--acc)':'var(--txt)'}">${s.score}</div>
+            <div style="font-size:11px;color:var(--mut);font-family:var(--mono)">${s.prob}%</div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+
+  // Comparación de modelos
+  const cmpHtml=`
+    <div style="margin-top:14px;border-top:1px solid var(--bor);padding-top:12px">
+      <div style="font-family:var(--mono);font-size:10px;color:var(--mut);letter-spacing:2px;margin-bottom:4px">DESCOMPOSICIÓN DEL ENSEMBLE</div>
+      <div class="cmp-grid">
+        <div class="cmp-box">
+          <div class="cml">BRADLEY-TERRY (${Math.round(w.bt*100)}%)</div>
+          <div class="cmp-bar">
+            <div class="cmp-col"><div class="cmp-val" style="color:var(--acc)">${(bt.prob_home*100).toFixed(1)}%</div><div class="cmp-lbl">1</div></div>
+            <div class="cmp-col"><div class="cmp-val" style="color:var(--yel)">${(bt.prob_draw*100).toFixed(1)}%</div><div class="cmp-lbl">X</div></div>
+            <div class="cmp-col"><div class="cmp-val" style="color:#a78bfa">${(bt.prob_away*100).toFixed(1)}%</div><div class="cmp-lbl">2</div></div>
+          </div>
+          <div style="font-size:10px;color:var(--mut);margin-top:6px;font-family:var(--mono)">MOV ${bt.expected_mov>0?'+':''}${bt.expected_mov}</div>
+        </div>
+        <div class="cmp-box">
+          <div class="cml">ZSD (${Math.round(w.zsd*100)}%)</div>
+          <div class="cmp-bar">
+            <div class="cmp-col"><div class="cmp-val" style="color:var(--acc)">${(zsd.prob_home*100).toFixed(1)}%</div><div class="cmp-lbl">1</div></div>
+            <div class="cmp-col"><div class="cmp-val" style="color:var(--yel)">${(zsd.prob_draw*100).toFixed(1)}%</div><div class="cmp-lbl">X</div></div>
+            <div class="cmp-col"><div class="cmp-val" style="color:#a78bfa">${(zsd.prob_away*100).toFixed(1)}%</div><div class="cmp-lbl">2</div></div>
+          </div>
+          <div style="font-size:10px;color:var(--mut);margin-top:6px;font-family:var(--mono)">λ ${zsd.lambda_home}/${zsd.lambda_away} · π=${zsd.pi}</div>
+        </div>
+        <div class="cmp-box" style="border-color:rgba(0,229,255,.35)">
+          <div class="cml" style="color:var(--acc)">ENSEMBLE FINAL</div>
+          <div class="cmp-bar">
+            <div class="cmp-col"><div class="cmp-val" style="color:var(--acc)">${ph}%</div><div class="cmp-lbl">1</div></div>
+            <div class="cmp-col"><div class="cmp-val" style="color:var(--yel)">${pd}%</div><div class="cmp-lbl">X</div></div>
+            <div class="cmp-col"><div class="cmp-val" style="color:#a78bfa">${pa}%</div><div class="cmp-lbl">2</div></div>
+          </div>
+          <div style="font-size:10px;color:var(--mut);margin-top:6px;font-family:var(--mono)">media ponderada</div>
+        </div>
+      </div>
+    </div>`;
+
+  // Picks con valor
+  let picksHtml='';
+  if(d.picks&&d.picks.length){
+    picksHtml=`<div style="margin-top:12px">
+      <div style="font-family:var(--mono);font-size:10px;color:var(--acc);letter-spacing:2px;margin-bottom:8px">⚡ VALOR DETECTADO</div>
+      ${d.picks.map(pk=>`<div class="prow">
+        <div>
+          <span class="plab">${pk.pick}</span>
+          <span class="bo" style="margin-left:8px">${pk.modelo}</span>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:15px;font-weight:700">@${pk.cuota}</div>
+          <div class="pev">EV +${pk.ev}% · Valor +${pk.valor_pct}%</div>
+          <div style="font-size:11px;color:var(--mut)">${pk.prob_modelo}% modelo vs ${pk.prob_mercado}% mercado</div>
+        </div></div>`).join('')}
+    </div>`;
+  } else if(d.picks){
+    picksHtml=`<div style="margin-top:10px;padding:10px;border-radius:8px;border:1px solid var(--bor);color:var(--mut);font-size:12px">
+      Sin valor ≥${d.min_value}% detectado. Introduce cuotas para analizar.</div>`;
+  }
+
+  document.getElementById('pred-out').innerHTML=`
+    <div style="background:var(--sur2);border:1px solid var(--bor);border-radius:10px;padding:18px;margin-top:14px">
+      <div style="font-size:16px;font-weight:700;text-align:center;margin-bottom:14px">
+        ${p.home_team} <span style="color:var(--mut);font-weight:300">vs</span> ${p.away_team}
+      </div>
+      <div class="pg3" style="margin-bottom:10px">
+        <div class="pb ph1"><div class="pl">LOCAL (1)</div><div class="pp">${ph}%</div><div class="pf">Fair @${fo(p.prob_home)}</div></div>
+        <div class="pb pd1"><div class="pl">EMPATE (X)</div><div class="pp">${pd}%</div><div class="pf">Fair @${fo(p.prob_draw)}</div></div>
+        <div class="pb pa1"><div class="pl">VISITANTE (2)</div><div class="pp">${pa}%</div><div class="pf">Fair @${fo(p.prob_away)}</div></div>
+      </div>
+      <div class="g4" style="margin-bottom:12px">
+        <div class="pb pbtts"><div class="pl">BTTS SÍ</div><div class="pp" style="font-size:20px">${pbt}%</div><div class="pf">Fair @${fo(p.prob_btts)}</div></div>
+        <div class="pb"><div class="pl">BTTS NO</div><div class="pp" style="font-size:20px;color:var(--mut)">${pbn}%</div><div class="pf">Fair @${fo(p.prob_btts_no)}</div></div>
+        <div class="pb pou"><div class="pl">MÁS 2.5</div><div class="pp" style="font-size:20px;color:var(--ora)">${pov}%</div><div class="pf">Fair @${fo(p.prob_over25)}</div></div>
+        <div class="pb"><div class="pl">MENOS 2.5</div><div class="pp" style="font-size:20px;color:var(--mut)">${pun}%</div><div class="pf">Fair @${fo(p.prob_under25)}</div></div>
+      </div>
+      <div style="font-family:var(--mono);font-size:11px;color:var(--mut);
+        display:flex;gap:14px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--bor)">
+        <span>λ_local <strong style="color:var(--acc)">${p.exp_home_goals}</strong></span>
+        <span>λ_visitante <strong style="color:var(--acc2)">${p.exp_away_goals}</strong></span>
+        <span>λ_total <strong style="color:var(--txt)">${p.exp_total_goals}</strong></span>
+      </div>
+      ${scoresHtml}
+      ${cmpHtml}
+      ${picksHtml}
+    </div>`;
+}
+
+async function loadRanks(){
+  try{
+    const r=await fetch('/api/rankings');
+    const data=await r.json();
+    if(data.error){document.getElementById('rank-body').innerHTML=`<p style="color:var(--mut)">${data.error}</p>`;return;}
+    document.getElementById('rank-body').innerHTML=`
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th>#</th><th>Equipo</th><th>Rating BT</th><th>Ataque ZSD</th><th>Defensa ZSD</th><th>Neto ZSD</th></tr></thead>
+        <tbody>${data.map(r=>`<tr>
+          <td style="color:var(--mut);font-family:var(--mono)">${r.rank}</td>
+          <td style="font-weight:600">${r.equipo}</td>
+          <td style="color:var(--acc);font-family:var(--mono)">${r.rating_bt>0?'+':''}${r.rating_bt.toFixed(3)}</td>
+          <td style="color:var(--grn);font-family:var(--mono)">${r.ataque_zsd>0?'+':''}${r.ataque_zsd.toFixed(3)}</td>
+          <td style="color:var(--ora);font-family:var(--mono)">${r.defensa_zsd>0?'+':''}${r.defensa_zsd.toFixed(3)}</td>
+          <td style="font-family:var(--mono)">${r.neto_zsd>0?'+':''}${r.neto_zsd.toFixed(3)}</td>
+        </tr>`).join('')}</tbody>
+      </table></div>`;
+  }catch(e){console.error(e);}
+}
+
+function scanOpts(){
+  return teams.length?teams.map(t=>`<option>${t}</option>`).join(''):'<option>Entrena primero</option>';
+}
+
+function addRow(){
+  const c=document.getElementById('srows');
+  const d=document.createElement('div');
+  d.style.cssText='display:grid;grid-template-columns:1fr 1fr repeat(7,66px) 32px;gap:6px;margin-bottom:7px;align-items:end';
+  d.innerHTML=`
+    <div class="f"><label>LOCAL</label><select class="sh">${scanOpts()}</select></div>
+    <div class="f"><label>VISIT.</label><select class="sa">${scanOpts()}</select></div>
+    <div class="f"><label>1</label><input type="number" class="so1" step="0.01" min="1.01" placeholder="2.10"></div>
+    <div class="f"><label>X</label><input type="number" class="sox" step="0.01" min="1.01" placeholder="3.40"></div>
+    <div class="f"><label>2</label><input type="number" class="so2" step="0.01" min="1.01" placeholder="3.60"></div>
+    <div class="f"><label>BTS✓</label><input type="number" class="sby" step="0.01" min="1.01" placeholder="1.80"></div>
+    <div class="f"><label>BTS✗</label><input type="number" class="sbn" step="0.01" min="1.01" placeholder="1.95"></div>
+    <div class="f"><label>+2.5</label><input type="number" class="sov" step="0.01" min="1.01" placeholder="1.90"></div>
+    <div class="f"><label>-2.5</label><input type="number" class="sun" step="0.01" min="1.01" placeholder="1.95"></div>
+    <button class="btn bs bsm" style="align-self:end;padding:8px 6px" onclick="this.parentElement.remove()">✕</button>`;
+  if(teams.length>1) d.querySelector('.sa').selectedIndex=1;
+  c.appendChild(d);
+}
+
+async function runScan(){
+  const rows=document.getElementById('srows').children;
+  if(!rows.length){toast('Añade al menos un partido','e');return;}
+  const games=[...rows].map(row=>({
+    home:row.querySelector('.sh').value,
+    away:row.querySelector('.sa').value,
+    odds_home:parseFloat(row.querySelector('.so1').value)||null,
+    odds_draw:parseFloat(row.querySelector('.sox').value)||null,
+    odds_away:parseFloat(row.querySelector('.so2').value)||null,
+    odds_btts_yes:parseFloat(row.querySelector('.sby').value)||null,
+    odds_btts_no:parseFloat(row.querySelector('.sbn').value)||null,
+    odds_over25:parseFloat(row.querySelector('.sov').value)||null,
+    odds_under25:parseFloat(row.querySelector('.sun').value)||null,
+  }));
+  const r=await fetch('/api/scan',{method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({games,min_value:10})});
+  const d=await r.json();
+  if(d.error){toast(d.error,'e');return;}
+  scanPicks=d.picks;
+  const out=document.getElementById('scan-out');
+  if(!d.picks.length){
+    out.innerHTML=`<div class="card"><p style="color:var(--mut)">Sin valor detectado. Baja el umbral o revisa las cuotas.</p></div>`;return;
+  }
+  out.innerHTML=`<div class="card">
+    <div class="ct">PICKS CON VALOR (${d.picks.length})</div>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>Partido</th><th>Pick</th><th>Modelo</th><th>Cuota</th><th>P.Modelo</th><th>P.Mkt</th><th>Valor</th><th>EV</th></tr></thead>
+      <tbody>${d.picks.map(pk=>`<tr>
+        <td style="font-size:12px">${pk.partido}</td>
+        <td><span class="bb">${pk.pick}</span></td>
+        <td><span class="bo">${pk.modelo}</span></td>
+        <td style="font-family:var(--mono)">${pk.cuota}</td>
+        <td style="color:var(--acc)">${pk.prob_modelo}%</td>
+        <td style="color:var(--mut)">${pk.prob_mercado}%</td>
+        <td><span class="bg">+${pk.valor_pct}%</span></td>
+        <td style="color:var(--grn);font-family:var(--mono)">+${pk.ev}%</td>
+      </tr>`).join('')}</tbody>
+    </table></div>
+  </div>`;
+}
+
+function exportCSV(){
+  if(!scanPicks.length){toast('Escanea primero','e');return;}
+  const hoy=new Date().toISOString().slice(0,10);
+  let csv='fecha,liga,partido,pick,fuentes,cuota,stake\n';
+  scanPicks.forEach(pk=>{
+    csv+=`${hoy},—,"${pk.partido}",${pk.pick},"${pk.modelo} (BT+ZSD Ensemble)",${pk.cuota},—\n`;
+  });
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download=`picks_ensemble_${hoy}.csv`;a.click();
+}
+// ── BENTER BOOST ─────────────────────────────────────────────────────
+let boostFitted = false;
+
+function bbSeasons(){
+  return [...document.querySelectorAll('#bb-seasons input:checked')].map(i=>parseInt(i.value));
+}
+function setLes(v){
+  document.getElementById('bb-les').value=v;
+  document.getElementById('bb-les-val').textContent=v;
+}
+function setMot(v){
+  document.getElementById('bb-mot-val').textContent=v;
+  document.querySelectorAll('[id^="mot-"]').forEach(b=>b.style.borderColor='');
+  const el=document.getElementById('mot-'+v);
+  if(el) el.style.borderColor='var(--acc)';
+  document.getElementById('bb-mot-store').value=v;
+}
+
+// inject hidden input for motivation value
+document.addEventListener('DOMContentLoaded',()=>{
+  const inp=document.createElement('input');
+  inp.type='hidden'; inp.id='bb-mot-store'; inp.value='0';
+  document.body.appendChild(inp);
+
+  // sync team selects with main model
+  ['bb-home','bb-away'].forEach(id=>{
+    const s=document.getElementById(id);
+    if(s && teams.length){
+      s.innerHTML=teams.map(t=>`<option>${t}</option>`).join('');
+    }
+  });
+});
+
+// also update boost selects when teams change
+const _origSetTeams=setTeams;
+setTeams=function(list){
+  _origSetTeams(list);
+  ['bb-home','bb-away'].forEach(id=>{
+    const s=document.getElementById(id);
+    if(s) s.innerHTML=list.map(t=>`<option>${t}</option>`).join('');
+    if(s && list.length>1 && id==='bb-away') s.selectedIndex=1;
+  });
+};
+
+async function fitBoost(){
+  const league=document.getElementById('bb-league').value;
+  const apiKey=document.getElementById('bb-key').value.trim();
+  const seasons=bbSeasons();
+  if(!seasons.length){toast('Selecciona temporadas','e');return;}
+  if(!modelFitted){toast('Entrena el ensemble primero (módulo Entrenar)','e');return;}
+  document.getElementById('bb-spin').style.display='inline-block';
+  try{
+    const r=await fetch('/api/boost/fit',{method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({league,seasons,api_key:apiKey,decay:2.0,bt_weight:0.4})});
+    const d=await r.json();
+    if(d.error) throw new Error(d.error);
+    boostFitted=true;
+
+    // Mostrar betas
+    const betas=d.betas||{};
+    const betaRows=Object.entries(betas).map(([k,v])=>`
+      <div style="display:flex;justify-content:space-between;padding:6px 0;
+        border-bottom:1px solid var(--bor);font-size:13px">
+        <span style="color:var(--mut);font-family:var(--mono)">${k}</span>
+        <span style="color:${v>0?'var(--grn)':v<0?'var(--red)':'var(--mut)'};
+          font-family:var(--mono);font-weight:600">${v>0?'+':''}${v}</span>
+      </div>`).join('');
+
+    document.getElementById('bb-betas').style.display='block';
+    document.getElementById('bb-betas').innerHTML=`
+      <div style="background:rgba(0,229,255,.05);border:1px solid rgba(0,229,255,.2);
+        border-radius:8px;padding:14px">
+        <div style="font-family:var(--mono);font-size:10px;color:var(--acc);
+          letter-spacing:2px;margin-bottom:10px">COEFICIENTES β ESTIMADOS · ${d.n_train} obs · ${d.method}</div>
+        <div style="display:flex;justify-content:space-between;padding:6px 0;
+          border-bottom:1px solid var(--bor);font-size:13px">
+          <span style="color:var(--mut);font-family:var(--mono)">β₀ logit_base</span>
+          <span style="color:var(--acc);font-family:var(--mono);font-weight:600">${d.beta_base}</span>
+        </div>
+        ${betaRows}
+        <div style="margin-top:10px;font-size:12px;color:var(--mut)">
+          Δ medio por partido: <strong style="color:var(--txt)">${d.mean_delta} log-odds</strong>
+        </div>
+      </div>`;
+    toast('✅ Boost calibrado con '+d.n_train+' observaciones','o');
+  }catch(e){toast('❌ '+e.message,'e');}
+  finally{document.getElementById('bb-spin').style.display='none';}
+}
+
+async function boostPredict(){
+  if(!modelFitted){toast('Entrena el ensemble primero','e');return;}
+  const home=document.getElementById('bb-home').value;
+  const away=document.getElementById('bb-away').value;
+  if(home===away){toast('Los equipos deben ser distintos','e');return;}
+  const descanso=parseFloat(document.getElementById('bb-rest').value)||0;
+  const lesiones=parseFloat(document.getElementById('bb-les').value)||0;
+  const motivacion=parseFloat(document.getElementById('bb-mot-store').value)||0;
+  const mv=parseFloat(document.getElementById('bb-mv').value)||10;
+  const body={home,away,descanso_diff:descanso,lesiones,motivacion,min_value:mv,
+    odds_home:parseFloat(document.getElementById('bb-o1').value)||null,
+    odds_draw:parseFloat(document.getElementById('bb-ox').value)||null,
+    odds_away:parseFloat(document.getElementById('bb-o2').value)||null,
+  };
+  document.getElementById('bbp-spin').style.display='inline-block';
+  try{
+    const r=await fetch('/api/boost/predict',{method:'POST',
+      headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const d=await r.json();
+    if(d.error) throw new Error(d.error);
+    renderBoost(d);
+  }catch(e){toast('❌ '+e.message,'e');}
+  finally{document.getElementById('bbp-spin').style.display='none';}
+}
+
+function arrow(v){
+  if(v>0.5) return `<span style="color:var(--grn)">▲ +${v}pp</span>`;
+  if(v<-0.5) return `<span style="color:var(--red)">▼ ${v}pp</span>`;
+  return `<span style="color:var(--mut)">— ${v}pp</span>`;
+}
+
+function renderBoost(d){
+  const base=d.base, boo=d.boosted;
+  const bh=(base.prob_home*100).toFixed(1), bd=(base.prob_draw*100).toFixed(1), ba=(base.prob_away*100).toFixed(1);
+  const boh=(boo.prob_home*100).toFixed(1), bod=(boo.prob_draw*100).toFixed(1), boa=(boo.prob_away*100).toFixed(1);
+
+  // Feature chips
+  const feats=boo.features||{};
+  const featLabels={forma_diff:'Forma',h2h:'H2H',descanso_norm:'Descanso',
+    lesiones_norm:'Lesiones',motivacion:'Motivación'};
+  const featHtml=Object.entries(feats).map(([k,v])=>{
+    const col=v>0.1?'var(--grn)':v<-0.1?'var(--red)':'var(--mut)';
+    return `<div style="background:var(--sur2);border:1px solid var(--bor);border-radius:6px;
+      padding:6px 10px;text-align:center;min-width:80px">
+      <div style="font-size:10px;color:var(--mut);font-family:var(--mono)">${featLabels[k]||k}</div>
+      <div style="font-size:14px;font-weight:700;color:${col}">${v>0?'+':''}${v}</div>
+    </div>`;
+  }).join('');
+
+  // Value picks
+  let picksHtml='';
+  if(d.picks&&d.picks.length){
+    picksHtml=`<div style="margin-top:12px">
+      <div style="font-family:var(--mono);font-size:10px;color:var(--acc);letter-spacing:2px;margin-bottom:8px">⚡ VALOR (BOOST)</div>
+      ${d.picks.map(pk=>`<div class="prow">
+        <div>
+          <span class="plab">${pk.pick}</span>
+          <span class="bo" style="margin-left:8px">Benter Boost</span>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:15px;font-weight:700">@${pk.cuota}</div>
+          <div class="pev">EV +${pk.ev}% · Valor +${pk.valor_pct}%</div>
+          <div style="font-size:11px;color:var(--mut)">
+            Boost: ${pk.prob_modelo}% · Base: ${pk.prob_base}% · Mkt: ${pk.prob_mercado}%
+          </div>
+        </div></div>`).join('')}
+    </div>`;
+  }
+
+  document.getElementById('boost-out').innerHTML=`
+    <div style="background:var(--sur2);border:1px solid var(--bor);border-radius:10px;padding:18px;margin-top:4px">
+      <div style="font-size:16px;font-weight:700;text-align:center;margin-bottom:14px">
+        ${base.home_team} <span style="color:var(--mut);font-weight:300">vs</span> ${base.away_team}
+      </div>
+
+      <!-- Comparación base vs boost -->
+      <div class="g2" style="margin-bottom:14px">
+        <div style="background:var(--sur);border:1px solid var(--bor);border-radius:8px;padding:14px">
+          <div style="font-family:var(--mono);font-size:10px;color:var(--mut);letter-spacing:2px;margin-bottom:10px">ENSEMBLE BASE</div>
+          <div style="display:flex;justify-content:space-around">
+            <div style="text-align:center"><div style="font-size:20px;font-weight:700;color:var(--acc)">${bh}%</div><div style="font-size:10px;color:var(--mut)">1</div></div>
+            <div style="text-align:center"><div style="font-size:20px;font-weight:700;color:var(--yel)">${bd}%</div><div style="font-size:10px;color:var(--mut)">X</div></div>
+            <div style="text-align:center"><div style="font-size:20px;font-weight:700;color:#a78bfa">${ba}%</div><div style="font-size:10px;color:var(--mut)">2</div></div>
+          </div>
+        </div>
+        <div style="background:var(--sur);border:1px solid rgba(0,229,255,.35);border-radius:8px;padding:14px">
+          <div style="font-family:var(--mono);font-size:10px;color:var(--acc);letter-spacing:2px;margin-bottom:10px">⚡ BENTER BOOST</div>
+          <div style="display:flex;justify-content:space-around">
+            <div style="text-align:center">
+              <div style="font-size:20px;font-weight:700;color:var(--acc)">${boh}%</div>
+              <div style="font-size:10px;color:var(--mut)">1</div>
+              <div style="font-size:11px;margin-top:2px">${arrow(boo.delta_home)}</div>
+            </div>
+            <div style="text-align:center">
+              <div style="font-size:20px;font-weight:700;color:var(--yel)">${bod}%</div>
+              <div style="font-size:10px;color:var(--mut)">X</div>
+              <div style="font-size:11px;margin-top:2px">${arrow(boo.delta_draw)}</div>
+            </div>
+            <div style="text-align:center">
+              <div style="font-size:20px;font-weight:700;color:#a78bfa">${boa}%</div>
+              <div style="font-size:10px;color:var(--mut)">2</div>
+              <div style="font-size:11px;margin-top:2px">${arrow(boo.delta_away)}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Features usadas -->
+      <div style="font-family:var(--mono);font-size:10px;color:var(--mut);letter-spacing:2px;margin-bottom:8px">SEÑALES CONTEXTUALES</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">${featHtml}</div>
+
+      <!-- Fair odds boost -->
+      <div style="font-family:var(--mono);font-size:11px;color:var(--mut);
+        display:flex;gap:16px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--bor)">
+        <span>Fair 1: <strong style="color:var(--acc)">@${fo(boo.prob_home)}</strong></span>
+        <span>Fair X: <strong style="color:var(--yel)">@${fo(boo.prob_draw)}</strong></span>
+        <span>Fair 2: <strong style="color:#a78bfa">@${fo(boo.prob_away)}</strong></span>
+        ${boo.n_train?`<span style="margin-left:auto">β calibrados con <strong style="color:var(--txt)">${boo.n_train} obs</strong></span>`:'<span style="color:var(--yel);margin-left:auto">⚠ Calibra el boost primero (Paso 1)</span>'}
+      </div>
+
+      ${picksHtml}
+    </div>`;
+}
+</script>
+let eqChart=null, calChart=null;
+
+function btSeasons(){
+  return [...document.querySelectorAll('#bt-seasons input:checked')].map(i=>parseInt(i.value));
+}
+
+async function runBacktest(){
+  const league=document.getElementById('bt-league').value;
+  const apiKey=document.getElementById('bt-key').value.trim();
+  const seasons=btSeasons();
+  const minTrain=parseInt(document.getElementById('bt-mintrain').value)||40;
+  const step=parseInt(document.getElementById('bt-step').value)||3;
+  const decay=parseFloat(document.getElementById('bt-decay').value)||2;
+  const minVal=parseFloat(document.getElementById('bt-minval').value)||10;
+  if(!seasons.length){toast('Selecciona al menos 1 temporada','e');return;}
+  document.getElementById('bt-spin').style.display='inline-block';
+  document.getElementById('bt-out').style.display='none';
+  try{
+    const r=await fetch('/api/backtest',{method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({league,seasons,api_key:apiKey,
+        min_train:minTrain,step,decay,min_value:minVal,bt_weight:0.4})});
+    const d=await r.json();
+    if(d.error) throw new Error(d.error);
+    renderBacktest(d);
+    document.getElementById('bt-out').style.display='block';
+    toast('✅ Backtest completado','o');
+  }catch(e){toast('❌ '+e.message,'e');}
+  finally{document.getElementById('bt-spin').style.display='none';}
+}
+
+function bsColor(bs){
+  if(bs<0.19) return 'var(--grn)';
+  if(bs<0.22) return 'var(--acc)';
+  if(bs<0.25) return 'var(--yel)';
+  return 'var(--red)';
+}
+function roiColor(r){return r>0?'var(--grn)':r===0?'var(--mut)':'var(--red)';}
+
+function renderBacktest(d){
+  const m=d.metrics;
+
+  // KPI cards
+  document.getElementById('bt-kpis').innerHTML=`
+    <div class="ct">MÉTRICAS GLOBALES · ${m.total_games_predicted} partidos predichos · ${m.date_range}</div>
+    <div class="sr">
+      ${kpi('Brier Score',m.brier_score,bsColor(m.brier_score),'↓ mejor')}
+      ${kpi('Log Loss',m.log_loss,'var(--mut)','↓ mejor')}
+      ${kpi('Accuracy',m.accuracy+'%','var(--acc)','resultado más probable')}
+      ${kpi('Picks',m.n_picks,'var(--txt)','con valor ≥'+document.getElementById('bt-minval').value+'%')}
+      ${kpi('ROI simulado',m.roi+'%',roiColor(m.roi),'rentabilidad picks')}
+      ${kpi('Win Rate',m.win_rate+'%',m.win_rate>50?'var(--grn)':'var(--mut)','picks ganados')}
+    </div>
+    <div style="margin-top:12px;padding:12px;border-radius:8px;
+      background:${m.brier_score<0.25?'rgba(0,229,255,.05)':'rgba(239,68,68,.05)'};
+      border:1px solid ${m.brier_score<0.25?'rgba(0,229,255,.2)':'rgba(239,68,68,.2)'};
+      font-size:13px">
+      <strong>Brier Score ${m.brier_score}</strong> — ${m.brier_label}<br>
+      <span style="color:var(--mut);font-size:12px">Baseline random: 0.25 · Benchmark "bueno": 0.20</span>
+    </div>`;
+
+  // Equity curve
+  const eq=d.equity||[];
+  if(eqChart) eqChart.destroy();
+  const eqCtx=document.getElementById('eq-chart').getContext('2d');
+  const startPt={date:'Inicio',equity:100};
+  const eqData=[startPt,...eq];
+  eqChart=new Chart(eqCtx,{
+    type:'line',
+    data:{
+      labels:eqData.map((_,i)=>i===0?'Inicio':'P'+i),
+      datasets:[{
+        label:'Bankroll',
+        data:eqData.map(e=>e.equity),
+        borderColor:'#00e5ff',borderWidth:2,
+        backgroundColor:'rgba(0,229,255,.08)',
+        fill:true,pointRadius:0,tension:0.3
+      },{
+        label:'Base 100',
+        data:eqData.map(()=>100),
+        borderColor:'rgba(100,116,139,.4)',borderWidth:1,
+        borderDash:[4,4],pointRadius:0
+      }]
+    },
+    options:{responsive:true,plugins:{legend:{display:false}},
+      scales:{
+        x:{display:false},
+        y:{grid:{color:'rgba(42,42,64,.6)'},ticks:{color:'#64748b',font:{size:11}}}
+      }
+    }
+  });
+
+  // Calibration chart
+  const cal=d.calibration||[];
+  if(calChart) calChart.destroy();
+  const calCtx=document.getElementById('cal-chart').getContext('2d');
+  calChart=new Chart(calCtx,{
+    type:'scatter',
+    data:{
+      datasets:[
+        {label:'Modelo',
+          data:cal.map(c=>({x:Math.round(c.mean_pred*100),y:Math.round(c.mean_actual*100)})),
+          backgroundColor:'#00e5ff',pointRadius:7,pointHoverRadius:9},
+        {label:'Perfecta calibración',
+          data:[{x:0,y:0},{x:100,y:100}],
+          type:'line',borderColor:'rgba(100,116,139,.5)',
+          borderDash:[6,3],pointRadius:0,borderWidth:1.5}
+      ]
+    },
+    options:{responsive:true,
+      scales:{
+        x:{title:{display:true,text:'Probabilidad predicha (%)',color:'#64748b'},
+          min:0,max:100,grid:{color:'rgba(42,42,64,.6)'},ticks:{color:'#64748b',font:{size:11}}},
+        y:{title:{display:true,text:'Frecuencia real (%)',color:'#64748b'},
+          min:0,max:100,grid:{color:'rgba(42,42,64,.6)'},ticks:{color:'#64748b',font:{size:11}}}
+      },
+      plugins:{legend:{labels:{color:'#64748b',font:{size:11}}}}
+    }
+  });
+
+  // Picks table
+  const picks=d.top_picks||[];
+  if(picks.length){
+    document.getElementById('bt-picks-card').style.display='block';
+    document.getElementById('bt-picks-body').innerHTML=picks.map(pk=>`<tr>
+      <td style="font-family:var(--mono);font-size:11px">${pk.date}</td>
+      <td style="font-size:12px">${pk.partido}</td>
+      <td><span class="bb">${pk.pick}</span></td>
+      <td style="font-family:var(--mono)">${pk.odds}</td>
+      <td style="color:var(--acc)">${pk.prob_model}%</td>
+      <td><span class="bg">+${pk.value_pct}%</span></td>
+      <td><span style="color:${pk.result==='WIN'?'var(--grn)':'var(--red)'};font-family:var(--mono);font-weight:700">${pk.result}</span></td>
+      <td style="color:${pk.profit>0?'var(--grn)':'var(--red)'};font-family:var(--mono)">${pk.profit>0?'+':''}${pk.profit}</td>
+    </tr>`).join('');
+  }
+}
+
+function kpi(label,value,color,sub){
+  return `<div class="sv">
+    <div class="vv" style="color:${color}">${value}</div>
+    <div class="vl">${label}</div>
+    <div style="font-size:10px;color:var(--mut);margin-top:2px">${sub}</div>
+  </div>`;
+}
+</script>
+</body>
+</html>
