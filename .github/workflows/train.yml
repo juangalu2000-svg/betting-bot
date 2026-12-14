@@ -1,0 +1,36 @@
+name: Entrenar modelos
+
+on:
+  schedule:
+    - cron: '0 5 * * 1'      # cada lunes a las 05:00 UTC
+  workflow_dispatch:          # botón "Run workflow" desde el móvil
+
+permissions:
+  contents: write
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar dependencias
+        run: pip install numpy pandas scipy requests
+
+      - name: Entrenar y exportar params.json
+        working-directory: artifacts/betting-bot
+        run: python train_export.py
+
+      - name: Publicar params.json en la raíz del repo
+        run: |
+          mv artifacts/betting-bot/params.json params.json
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add params.json
+          git commit -m "Actualizar params.json" || echo "Sin cambios"
+          git push
