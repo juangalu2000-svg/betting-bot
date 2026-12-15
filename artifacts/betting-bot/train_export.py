@@ -81,9 +81,11 @@ def main():
             print(f'[ERR] {lg}: {e}', flush=True)
     if not out['leagues']:
         sys.exit('Ninguna liga se entrenó correctamente; no se escribe params.json')
-    with open(OUT_FILE, 'w', encoding='utf-8') as f:
+    # Una sola liga → params_<liga>.json (para el workflow en paralelo)
+    destino = f'params_{leagues[0]}.json' if len(leagues) == 1 else OUT_FILE
+    with open(destino, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
-    print(f'Escrito {OUT_FILE} con {len(out["leagues"])} ligas')
+    print(f'Escrito {destino} con {len(out["leagues"])} ligas')
 
 
 if __name__ == '__main__':
