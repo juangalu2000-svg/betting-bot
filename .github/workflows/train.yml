@@ -12,6 +12,10 @@ jobs:
   train:
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    strategy:
+      fail-fast: false        # si una liga falla, las demás siguen
+      matrix:
+        liga: [la_liga, premier_league, serie_a, bundesliga, ligue_1]
     steps:
       - uses: actions/checkout@v4
 
@@ -22,13 +26,31 @@ jobs:
       - name: Instalar dependencias
         run: pip install numpy pandas scipy requests
 
-      - name: Entrenar y exportar params.json
+      - name: Entrenar ${{ matrix.liga }}
         working-directory: artifacts/betting-bot
-        run: python train_export.py
+        run: python train_export.py ${{ matrix.liga }}
 
-      - name: Publicar params.json en la raíz del repo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: params-${{ matrix.liga }}
+          path: artifacts/betting-bot/params_${{ matrix.liga }}.json
+
+  publicar:
+    needs: train
+    if: ${{ !cancelled() }}   # publica aunque alguna liga haya fallado
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: descargas
+          merge-multiple: true
+
+      - name: Unir y publicar params.json
         run: |
-          mv artifacts/betting-bot/params.json params.json
+          mv descargas/params_*.json . || { echo "Ninguna liga se entrenó"; exit 1; }
+          python merge_params.py
           git config user.name "github-actions"
           git config user.email "actions@github.com"
           git add params.json
