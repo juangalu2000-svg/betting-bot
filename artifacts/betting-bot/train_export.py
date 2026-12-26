@@ -7,6 +7,8 @@ Uso:       python train_export.py            → todas las ligas de LEAGUES
 """
 import json
 import sys
+
+import numpy as np
 import time
 from datetime import datetime, timezone
 
@@ -27,11 +29,25 @@ def current_season_start(today=None):
     return today.year if today.month >= 7 else today.year - 1
 
 
-def export_model(model):
+def effective_games(df, decay):
+    """Partidos por equipo ponderados con el mismo decay del modelo (1 = partido de hoy).
+    Un ascendido con 14 partidos recientes ≈ 13; un equipo con 2 temporadas ≈ 35."""
+    dates = df['date'].astype('datetime64[ns]')
+    days = (dates.max() - dates).dt.days.to_numpy()
+    w = np.exp(-decay * days / 365.0)
+    out = {}
+    for col in ('home_team', 'away_team'):
+        for team, wt in zip(df[col], w):
+            out[team] = out.get(team, 0.0) + float(wt)
+    return {t: round(v, 1) for t, v in out.items()}
+
+
+def export_model(model, df=None, decay=DECAY):
     """Extrae del EnsembleModel solo lo necesario para predecir en JS."""
     bt, zsd = model.bt, model.zsd
     return {
         'teams': model.teams,
+        'effective_games': effective_games(df, decay) if df is not None else {},
         'weights': {'bt': model.bt_weight, 'zsd': model.zsd_weight},
         'bt': {
             'hfa': float(bt.hfa),
@@ -64,7 +80,7 @@ def train_league(league, df=None):
     model = EnsembleModel(bt_weight=BT_WEIGHT, zsd_weight=round(1 - BT_WEIGHT, 2),
                           decay_lambda=DECAY)
     model.fit(df)
-    return export_model(model)
+    return export_model(model, df, DECAY)
 
 
 def main():
